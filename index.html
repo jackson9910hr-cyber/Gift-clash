@@ -246,21 +246,21 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* ===== 라운드 설정 (여기서 문제·순서를 바꿔요) ===== */
 const ROUNDS=[
- {type:'quiz',q:'Where was Jesus born?',k:'예수님이 태어나신 곳은?',opts:['Nazareth','Bethlehem','Jerusalem','Galilee'],okr:['나사렛','베들레헴','예루살렘','갈릴리'],a:1,ref:'Luke 2:4-7'},
- {type:'quiz',q:'Who first told the shepherds that Jesus was born?',k:'목자들에게 예수님의 탄생을 처음 알린 것은?',opts:['An angel','Wise men','King Herod','The innkeeper'],okr:['천사','동방박사','헤롯 왕','여관 주인'],a:0,ref:'Luke 2:8-11'},
- {type:'quiz',q:'From which town did Mary and Joseph travel to Bethlehem?',k:'마리아와 요셉은 어느 마을에서 베들레헴으로 갔을까?',opts:['Jericho','Capernaum','Nazareth','Egypt'],okr:['여리고','가버나움','나사렛','애굽'],a:2,ref:'Luke 2:4'},
+ {type:'quiz',q:'Where was Jesus born?',k:'예수님이 태어나신 곳은?',opts:['Nazareth','Jerusalem','Bethlehem','Galilee'],okr:['나사렛','예루살렘','베들레헴','갈릴리'],a:2,ref:'Luke 2:4-7'},
+ {type:'quiz',q:'Who first told the shepherds that Jesus was born?',k:'목자들에게 예수님의 탄생을 처음 알린 것은?',opts:['The innkeeper','Wise men','King Herod','An angel'],okr:['여관 주인','동방박사','헤롯 왕','천사'],a:3,ref:'Luke 2:8-11'},
+ {type:'quiz',q:'From which town did Mary and Joseph travel to Bethlehem?',k:'마리아와 요셉은 어느 마을에서 베들레헴으로 갔을까?',opts:['Jericho','Nazareth','Capernaum','Egypt'],okr:['여리고','나사렛','가버나움','애굽'],a:1,ref:'Luke 2:4'},
  {type:'tap',title:'SLEIGH RACE',kr:'썰매 레이스 · 10초 연타!'},
- {type:'quiz',q:'Where did Mary lay baby Jesus?',k:'마리아는 아기 예수님을 어디에 누였나요?',opts:['A crib','A manger','A basket','A boat'],okr:['아기 침대','구유','바구니','배'],a:1,ref:'Luke 2:7'},
- {type:'quiz',q:'What does the name "Immanuel" mean?',k:'"임마누엘"의 뜻은?',opts:['God with us','King of kings','Prince of Peace','Light of the world'],okr:['하나님이 우리와 함께','왕의 왕','평강의 왕','세상의 빛'],a:0,ref:'Matthew 1:23'},
- {type:'quiz',q:'What did the wise men follow to find Jesus?',k:'동방박사들은 무엇을 따라 예수님을 찾아왔을까?',opts:['An angel','A river','A star','A map'],okr:['천사','강','별','지도'],a:2,ref:'Matthew 2:2, 9'},
+ {type:'quiz',q:'Where did Mary lay baby Jesus?',k:'마리아는 아기 예수님을 어디에 누였나요?',opts:['A crib','A basket','A manger','A boat'],okr:['아기 침대','바구니','구유','배'],a:2,ref:'Luke 2:7'},
+ {type:'quiz',q:'What does the name "Immanuel" mean?',k:'"임마누엘"의 뜻은?',opts:['Light of the world','King of kings','Prince of Peace','God with us'],okr:['세상의 빛','왕의 왕','평강의 왕','하나님이 우리와 함께'],a:3,ref:'Matthew 1:23'},
+ {type:'quiz',q:'What did the wise men follow to find Jesus?',k:'동방박사들은 무엇을 따라 예수님을 찾아왔을까?',opts:['An angel','A star','A river','A map'],okr:['천사','별','강','지도'],a:1,ref:'Matthew 2:2, 9'},
  {type:'quiz',q:'Which gift did the wise men NOT bring?',k:'동방박사들이 가져오지 않은 선물은?',opts:['Gold','Frankincense','Silver','Myrrh'],okr:['황금','유향','은','몰약'],a:2,ref:'Matthew 2:11'},
  {type:'tap',title:'SLEIGH RACE II',kr:'썰매 레이스 2 · 마지막 연타!'},
  {type:'quiz',q:'How many wise men does the Bible say came to Jesus?',k:'성경은 동방박사가 몇 명이었다고 말할까?',opts:['Three','Two','Twelve','The Bible doesn\'t say'],okr:['세 명','두 명','열두 명','기록되어 있지 않다'],a:3,ref:'Matthew 2:1-11 · 선물이 세 가지일 뿐 인원 수는 기록되지 않았어요'},
- {type:'quiz',q:'Which king wanted to harm baby Jesus?',k:'아기 예수님을 해치려 한 왕은?',opts:['Herod','Pharaoh','Saul','Nebuchadnezzar'],okr:['헤롯','바로','사울','느부갓네살'],a:0,ref:'Matthew 2:13'},
- {type:'quiz',q:'The angels sang, "Glory to God in the ___!"',k:'천사들의 찬양: "지극히 높은 곳에서는 하나님께 ___"',opts:['highest','heavens','temple','morning'],okr:['영광','하늘','성전','아침'],a:0,ref:'Luke 2:14'},
+ {type:'quiz',q:'Which king wanted to harm baby Jesus?',k:'아기 예수님을 해치려 한 왕은?',opts:['Saul','Pharaoh','Herod','Nebuchadnezzar'],okr:['사울','바로','헤롯','느부갓네살'],a:2,ref:'Matthew 2:13'},
+ {type:'quiz',q:'The angels sang, "Glory to God in the ___!"',k:'천사들의 찬양: "지극히 높은 곳에서는 하나님께 ___"',opts:['morning','heavens','temple','highest'],okr:['아침','하늘','성전','영광'],a:3,ref:'Luke 2:14'},
  {type:'quiz',q:'Who was engaged to Mary?',k:'마리아와 약혼한 사람은?',opts:['Zechariah','Joseph','Simeon','John'],okr:['사가랴','요셉','시므온','요한'],a:1,ref:'Matthew 1:18'},
  {type:'quiz',q:'In which town did Jesus grow up?',k:'예수님이 자라신 마을은?',opts:['Bethlehem','Jerusalem','Nazareth','Capernaum'],okr:['베들레헴','예루살렘','나사렛','가버나움'],a:2,ref:'Luke 2:39-40'},
- {type:'quiz',rudolph:true,q:'Which prophet wrote, "For unto us a child is born"?',k:'"한 아기가 우리에게 났고"라고 기록한 선지자는?',opts:['Isaiah','Jeremiah','Daniel','Jonah'],okr:['이사야','예레미야','다니엘','요나'],a:0,ref:'Isaiah 9:6'}
+ {type:'quiz',rudolph:true,q:'Which prophet wrote, "For unto us a child is born"?',k:'"한 아기가 우리에게 났고"라고 기록한 선지자는?',opts:['Jonah','Jeremiah','Daniel','Isaiah'],okr:['요나','예레미야','다니엘','이사야'],a:3,ref:'Isaiah 9:6'}
 ];
 /* 아이템: 당첨 확률(w)을 바꾸면 밸런스가 바뀌어요 */
 const ITEMS=[
