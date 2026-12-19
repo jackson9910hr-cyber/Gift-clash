@@ -96,7 +96,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <button class="ghost" id="bSnd" type="button">🔊<span class="tx"> 소리</span></button>
   <button class="ghost" id="bFs" type="button">⛶<span class="tx"> 전체화면</span></button>
   <button class="ghost" id="bPh" type="button">📱<span class="tx"> 미리보기</span></button>
-  <span class="hint" id="hint">Space / → 다음</span>
+  <span class="hint" id="hint">Space / → 다음 · ← 이전</span>
+  <button class="ghost" id="bPrev" type="button" hidden>◀ 이전</button>
   <button id="bNext" type="button">다음 ▶</button>
 </footer>
 <style>
@@ -151,6 +152,7 @@ button,.chip,.rnd,.logo{white-space:nowrap}
 .ng{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ng button{min-height:42px;border-radius:10px;background:#ffffff2a;color:#fff;font-family:Fredoka;font-weight:700;font-size:17px;position:relative}
 .ng button.sel{background:var(--gold);color:#1b1300}.ng button:disabled{opacity:.25}.ng button i{position:absolute;top:-6px;right:-6px;background:#0a1430;color:#fff;border-radius:99px;font-size:11px;font-style:normal;width:18px;height:18px;line-height:18px}
 .pbtn:disabled{opacity:.4}
+#bPrev{padding:10px 20px;font-family:Fredoka;font-weight:700;font-size:18px}
 body.play .top,body.play #stage,body.play .ctrl,body.play .pcap{display:none!important}
 body.play .wrap{display:block;padding:0}body.play #phoneWrap{display:flex!important;position:fixed;inset:0;z-index:20;padding:0;background:none}
 body.play #phone{border:0;border-radius:0;max-height:none;width:100%;height:100%;box-shadow:none}
@@ -339,7 +341,7 @@ function fit(){const st=$('stage');const sc=innerWidth<700&&!!scr.querySelector(
  const pn=$('phone');if(pn.clientHeight){ph.style.transform='none';ph.style.width='100%';ph.style.left='0';const q=Math.min(1,pn.clientHeight/ph.scrollHeight);ph.style.transform=`scale(${q})`;ph.style.width=(100/q)+'%';ph.style.left=((1-1/q)*50)+'%'}}
 const label=c=>c.r!=null?`ROUND ${c.r+1} / ${ROUNDS.length}`:({lobby:'입장 대기',howto:'HOW TO PLAY',deal:'선물 배정',roles:'비밀 카드',fintro:'FINAL',pick:'FINAL',resolve:'FINAL',ending:'MERRY CHRISTMAS'}[c.s]);
 function head(){$('rnd').textContent=label(cur());$('sA').textContent=`TEAM A · ${S.wins.A}승`;$('sB').textContent=`TEAM B · ${S.wins.B}승`}
-function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';const q=$('qrc');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}phone();fit();$('bNext').disabled=c.s==='ending';$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
+function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';const q=$('qrc');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}phone();fit();$('bNext').disabled=c.s==='ending';$('bPrev').hidden=c.s!=='howto';$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
 const QRM=(()=>{const n=25,m=[];const fin=(x,y)=>{for(const[a,b]of[[0,0],[n-7,0],[0,n-7]]){const u=x-a,v=y-b;if(u>=0&&u<7&&v>=0&&v<7)return(u===0||u===6||v===0||v===6||(u>1&&u<5&&v>1&&v<5))?1:0;if(u>=-1&&u<8&&v>=-1&&v<8)return 0}return-1};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=fin(x,y);if(f===1||(f===-1&&Math.random()<.48))m.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}return`<svg viewBox="0 0 ${n} ${n}" fill="#0a1430" shape-rendering="crispEdges" aria-hidden="true">${m.join('')}</svg>`})();
 /* 선물 번호표: 사람 자리는 고정, 번호만 바뀌어요 */
 const board=()=>{const cells=[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],p})),...S.free.map(n=>({n}))].sort((a,b)=>a.n-b.n);return `<div class="board" id="board" style="--bc:${Math.max(4,Math.min(10,Math.ceil(cells.length/4)))}">${cells.map(({n,p})=>p?`<div class="gt ${p.team} ${S.hl[p.id]||''}"><b>#${n}</b><span>${esc(p.name)}</span></div>`:`<div class="gt free"><b>#${n}</b><span>🆓 남음</span></div>`).join('')||'<p class="sub">(참가자 없음 · 테스트 모드)</p>'}</div>`};
@@ -619,7 +621,9 @@ function initHost(){$('phoneWrap').hidden=true;document.querySelector('.wrap').s
 
 /* ===== 조작 ===== */
 $('bNext').onclick=()=>{ac();next()};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();ac();next()}else if(e.key==='f'||e.key==='F')$('bFs').click();else if(e.key==='m'||e.key==='M')$('bSnd').click()});
+function prev(){if(cur().s!=='howto')return;clearT();S.i--;enter()}
+$('bPrev').onclick=()=>{ac();prev()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();ac();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}else if(e.key==='f'||e.key==='F')$('bFs').click();else if(e.key==='m'||e.key==='M')$('bSnd').click()});
 $('bSnd').onclick=()=>{S.snd=!S.snd;$('bSnd').innerHTML=(S.snd?'🔊':'🔇')+'<span class="tx"> 소리</span>';if(!S.snd)stopMusic()};
 $('bFs').onclick=()=>{const on=!document.body.classList.contains('fsm');document.body.classList.toggle('fsm',on);$('bFs').innerHTML=(on?'🗗':'⛶')+'<span class="tx"> '+(on?'전체화면 끄기':'전체화면')+'</span>';
  try{const el=document.documentElement;if(on&&!document.fullscreenElement)(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}requestAnimationFrame(fit)};
