@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </style>
 <header class="top">
   <div class="logo">GIFT <b>CLASH</b><span class="em"> 🎁</span></div>
-  <div class="rnd" id="rnd">입장 대기</div>
+  <div class="rnd" id="rnd">입장 대기</div><div class="rnd" id="roomChip" hidden></div>
   <div class="chips"><span class="chip A" id="sA">TEAM A · 0승</span><span class="chip B" id="sB">TEAM B · 0승</span></div>
 </header>
 <div class="wrap">
@@ -96,6 +96,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <button class="ghost" id="bSnd" type="button">🔊<span class="tx"> 소리</span></button>
   <button class="ghost" id="bFs" type="button">⛶<span class="tx"> 전체화면</span></button>
   <button class="ghost" id="bPh" type="button">📱<span class="tx"> 미리보기</span></button>
+  <button class="ghost" id="bQR" type="button">🔳<span class="tx"> QR 입장</span></button>
   <span class="hint" id="hint">Space / → 다음 · ← 이전</span>
   <button class="ghost" id="bPrev" type="button" hidden>◀ 이전</button>
   <button id="bNext" type="button">다음 ▶</button>
@@ -152,6 +153,8 @@ button,.chip,.rnd,.logo{white-space:nowrap}
 .ng{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ng button{min-height:42px;border-radius:10px;background:#ffffff2a;color:#fff;font-family:Fredoka;font-weight:700;font-size:17px;position:relative}
 .ng button.sel{background:var(--gold);color:#1b1300}.ng button:disabled{opacity:.25}.ng button i{position:absolute;top:-6px;right:-6px;background:#0a1430;color:#fff;border-radius:99px;font-size:11px;font-style:normal;width:18px;height:18px;line-height:18px}
 .pbtn:disabled{opacity:.4}
+#phoneWrap[hidden]{display:none!important}
+.qrbox{background:var(--card);border:3px solid var(--gold);border-radius:28px;padding:24px 30px;text-align:center;max-width:520px;cursor:pointer}.qrbox .qr{width:min(300px,60vw)}
 .expl{max-width:1000px;margin:14px auto 0;background:#ffffff12;border:2px solid var(--gold);border-radius:20px;padding:14px 20px;text-align:left}.expl .hen{font-size:clamp(18px,2vw,26px)}.expl .sub{margin-top:6px}
 .gt.win{background:linear-gradient(160deg,#ffe27a,#f6c445)!important;color:#1b1300;border:4px solid #fff!important;box-shadow:0 0 0 4px #1fa463,0 0 28px #f6c445;transform:scale(1.08);z-index:2;animation:pop .6s}
 .gt.lose{background:#3a0d12!important;border:4px dashed #ff5a5f!important;filter:saturate(.6);animation:shake .4s 2}
@@ -556,7 +559,7 @@ function grid(max){const m=me();
  return `<div class="ng">${cells.map(({n,w,f,mine})=>{const i=S.sel.indexOf(n);return `<button type="button" data-n="${n}" class="${i>=0?'sel':''} ${f?'fr':''} ${mine?'mine':''}" ${mine?'disabled':''}><b>#${n}</b><small>${w}</small></button>`}).join('')}</div>`}
 function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
  if(PLAY&&S.closed)return;
- if(!m&&PLAY&&S.me){ph.innerHTML=S.late?`<div style="font-size:70px;margin-top:40px">⏰</div><h2 class="f" style="font-size:28px">Entry closed</h2><p>The game already started or is full (50).<br><span class="ko">입장이 마감됐어요 · 큰 화면으로 함께 즐겨 주세요!</span></p>`:`<div style="font-size:70px;margin-top:40px" class="pulse">🎁</div><h2 class="f" style="font-size:28px">Joining…</h2><p>Please wait<br><span class="ko">입장 중 · 잠시만 기다려 주세요</span></p>`;requestAnimationFrame(fit);return}
+ if(!m&&PLAY&&S.me){ph.innerHTML=S.late?`<div style="font-size:70px;margin-top:40px">⏰</div><h2 class="f" style="font-size:28px">Entry closed</h2><p>The game is full or no gifts are left.<br>Rejoining? Enter the <b>same name</b> you used before.<br><span class="ko">입장이 마감됐어요 · 다시 들어오는 경우 처음과 <b>같은 이름</b>으로 입장하세요</span></p><button class="pbtn" type="button" id="bRetry">↺ Try again <small>다시 입력</small></button>`:`<div style="font-size:70px;margin-top:40px" class="pulse">🎁</div><h2 class="f" style="font-size:28px">Joining…</h2><p>Please wait<br><span class="ko">입장 중 · 잠시만 기다려 주세요</span></p>`;const rb=$('bRetry');if(rb)rb.onclick=()=>{try{sessionStorage.removeItem('gc_'+PLAY)}catch(e){}S.me=null;S.late=false;phone()};requestAnimationFrame(fit);return}
  if(!m){ph.innerHTML=`<div style="font-size:70px;margin-top:30px">🎁</div><h2 class="f" style="font-size:34px">GIFT CLASH</h2><p>Enter your name to join<br><span class="ko">이름을 입력하고 입장하세요</span></p>
    <input id="nm" maxlength="12" placeholder="이름 (예: Jackson)" autocomplete="off"><button class="pbtn" id="bJoin" type="button">Join <small>입장하기</small></button>
    <p style="font-size:13px;opacity:.8">Teams A/B are set automatically · 입장 순서대로 A팀 / B팀이 정해져요</p>`;
@@ -597,6 +600,7 @@ function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
  ph.innerHTML=top+tabs+b+card;requestAnimationFrame(fit);
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on('bPb',()=>{S.pb=!S.pb;phone()});
+ on('bRetry',()=>{try{sessionStorage.removeItem('gc_'+PLAY)}catch(e){}S.me=null;S.late=false;phone()});
  ph.querySelectorAll('.opt').forEach(x=>x.onclick=()=>act('ans',{i:+x.dataset.i}));
  const max=1;
  ph.querySelectorAll('.ng button').forEach(x=>x.onclick=()=>{const n=+x.dataset.n,i=S.sel.indexOf(n);if(i>=0)S.sel.splice(i,1);else{if(max===1)S.sel=[];if(S.sel.length<max)S.sel.push(n)}SFX.pop();phone()});
@@ -646,22 +650,31 @@ function applySnap(v){if(!v)return;const stageChanged=v.i!==S.i;S.i=v.i||0;S.pla
  if(PEND.i===S.i){if(PEND.ans!=null&&!S.ans[S.me])S.ans[S.me]={i:PEND.ans};if(PEND.use&&!S.use[S.me])S.use[S.me]=PEND.use;if(PEND.k&&S.item[S.me]?.id==='choice')S.item[S.me]=itemById(PEND.k);if(PEND.b&&!S.bChoice)S.bChoice=PEND.b}else PEND={};
  const key=JSON.stringify({...v,taps:null});if(!me()&&$('nm'))return;if(key!==lastKey){lastKey=key;head();phone()}else{const r=$('myRank');if(r){const rk=[...S.players].sort((a,b)=>(S.taps[b.id]||0)-(S.taps[a.id]||0));r.textContent=(rk.findIndex(p=>p.id===S.me)+1)+' / '+N()}}}
 function playJoin(name){const k='gc_'+PLAY;const ref=rref('players').push({name:name.slice(0,12),t:Date.now()});S.me=ref.key;try{sessionStorage.setItem(k,S.me)}catch(e){}listenLate();phone()}
-function listenLate(){if(S.me)rref('late/'+S.me).on('value',x=>{S.late=!!x.val();phone()})}
+function listenLate(){if(!S.me)return;const id0=S.me;rref('late/'+id0).on('value',x=>{S.late=!!x.val();phone()});rref('alias/'+id0).on('value',x=>{const v=x.val();if(v&&S.me!==v){S.me=v;try{sessionStorage.setItem('gc_'+PLAY,v)}catch(e){}lastKey='';S.late=false;phone()}})}
 function initPlay(){if(LIVE)rref('closed').on('value',x=>{if(x.val()){S.closed=true;ph.innerHTML='<div style="font-size:70px;margin-top:40px">🔄</div><h2 class="f" style="font-size:28px">방이 초기화됐어요</h2><p>진행자 화면의 <b>새 QR 코드</b>를 다시 찍어 주세요</p>';pf.className=''}});document.body.classList.add('play');if(!LIVE){ph.innerHTML='<h2 class="f" style="margin-top:60px">연결 실패</h2><p>인터넷 연결을 확인하고 새로고침해 주세요</p>';return}
  try{S.me=sessionStorage.getItem('gc_'+PLAY)||null}catch(e){}listenLate();
  rref('st').on('value',x=>applySnap(x.val()));
  setInterval(()=>{if(cur().s==='tap'&&S.tapOn&&S.me){const n=S.taps[S.me]||0;if(myTap.i!==S.i)myTap={i:S.i,n:0};if(n>myTap.n){myTap.n=n;rref('taps/'+S.me).set(n)}}},250);
  phone()}
 /* 리더 쪽 */
-function initHost(){$('phoneWrap').hidden=true;document.querySelector('.wrap').style.gridTemplateColumns='minmax(0,1fr)';let saved=null;try{saved=JSON.parse(localStorage.getItem('gc_host')||'null')}catch(e){}
+function initHost(){setTimeout(()=>{const c=$('roomChip');if(c){c.hidden=false;c.textContent='ROOM '+ROOM}},0);$('phoneWrap').hidden=true;document.querySelector('.wrap').style.gridTemplateColumns='minmax(0,1fr)';let saved=null;try{saved=JSON.parse(localStorage.getItem('gc_host')||'null')}catch(e){}
  ROOM=saved&&Date.now()-saved.t<6*3600e3?saved.c:Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
  try{localStorage.setItem('gc_host',JSON.stringify({c:ROOM,t:Date.now()}))}catch(e){}
- rref('players').on('child_added',x=>{const v=x.val()||{};if(byId(x.key))return;if(cur().s!=='lobby'||N()>=MAXP){rref('late/'+x.key).set(true);return}join(String(v.name||'Guest'),false,x.key,false)});
+ rref('players').on('child_added',x=>{const v=x.val()||{};if(byId(x.key))return;const nm=String(v.name||'Guest').slice(0,12),early=['lobby','howto'].includes(cur().s);
+  const ex=!early&&S.players.find(p=>!p.bot&&p.name.toLowerCase()===nm.toLowerCase());
+  if(ex){rref('alias/'+x.key).set(ex.id);return}
+  if(early){join(nm,false,x.key,false);return}
+  if(N()<MAXP&&S.free.length){join(nm,false,x.key,false);S.gift[x.key]=S.free.shift();S.note[x.key]='🎁 Welcome! You got a gift number.<br><span class="ko">중간 입장 · 남은 선물을 받았어요</span>';const b=$('board');if(b)b.outerHTML=board();phone();return}
+  rref('late/'+x.key).set(true)});
  rref('act').remove().then(()=>rref('act').on('child_added',x=>{const v=x.val()||{};handleAct(v.pid,v.t,v)}));
  rref('taps').on('value',x=>{const v=x.val()||{};if(cur().s!=='tap'||!S.tapOn)return;for(const k in v){const p=byId(k);if(p&&!p.bot)S.taps[k]=Math.max(S.taps[k]||0,+v[k]||0)}})}
 
 /* ===== 조작 ===== */
 $('bNext').onclick=()=>{ac();next()};
+$('bQR').onclick=()=>{const ov=$('ov');if(ov.classList.contains('on')&&ov.dataset.qr){ov.className='';ov.dataset.qr='';return}
+ ov.dataset.qr=1;ov.innerHTML=LIVE?`<div class="qrbox pop"><h2 class="mid">📱 Join or rejoin anytime</h2><p class="sub">언제든 입장 · 다시 들어올 땐 <b class="gold">같은 이름</b>으로</p><div class="qr" id="qrov"></div><p class="mid">ROOM <b class="gold" style="font-size:1.4em">${ROOM}</b></p><p class="sub" style="font-size:15px;word-break:break-all">${esc(joinURL())}</p><p class="sub" style="font-size:14px">화면을 누르면 닫혀요 · Tap to close</p></div>`:'<div class="qrbox"><h2 class="mid">데모 모드</h2><p class="sub">GitHub 주소에서 열면 실제 QR이 보여요</p></div>';
+ ov.className='on';const q=$('qrov');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:260,height:260,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}};
+$('ov').addEventListener('click',()=>{if($('ov').dataset.qr){$('ov').className='';$('ov').dataset.qr=''}});
 function prev(){if(cur().s!=='howto')return;clearT();S.i--;enter()}
 $('bPrev').onclick=()=>{ac();prev()};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();ac();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}else if(e.key==='f'||e.key==='F')$('bFs').click();else if(e.key==='m'||e.key==='M')$('bSnd').click()});
