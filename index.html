@@ -152,6 +152,14 @@ button,.chip,.rnd,.logo{white-space:nowrap}
 .ng{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ng button{min-height:42px;border-radius:10px;background:#ffffff2a;color:#fff;font-family:Fredoka;font-weight:700;font-size:17px;position:relative}
 .ng button.sel{background:var(--gold);color:#1b1300}.ng button:disabled{opacity:.25}.ng button i{position:absolute;top:-6px;right:-6px;background:#0a1430;color:#fff;border-radius:99px;font-size:11px;font-style:normal;width:18px;height:18px;line-height:18px}
 .pbtn:disabled{opacity:.4}
+.rz{grid-template-columns:minmax(0,1fr)!important}.rz .log{flex-direction:row;flex-wrap:wrap;justify-content:center}.rz .log div{font-size:18px}
+.gt span{word-break:keep-all!important;overflow-wrap:anywhere}
+
+.gt em{font-style:normal;font-family:Fredoka;font-weight:700;font-size:15px;color:#1b1300;background:#fff;border-radius:99px;padding:1px 8px;margin-top:2px;white-space:nowrap}
+.gt.mv{outline:3px solid var(--gold);box-shadow:0 0 18px #f6c445aa;animation:pop .6s}
+.ng button.mine{opacity:1!important;background:var(--gold)!important;color:#1b1300!important;outline:3px solid #fff}
+.mb em{font-style:normal;color:var(--gold);font-size:12px}.mb span.me em{color:#1b1300}
+
 #bPrev{padding:10px 20px;font-family:Fredoka;font-weight:700;font-size:18px}
 body.play .top,body.play #stage,body.play .ctrl,body.play .pcap{display:none!important}
 body.play .wrap{display:block;padding:0}body.play #phoneWrap{display:flex!important;position:fixed;inset:0;z-index:20;padding:0;background:none}
@@ -233,7 +241,6 @@ const ROUNDS=[
  {type:'tap',title:'SLEIGH RACE',kr:'썰매 레이스 · 10초 연타!'},
  {type:'quiz',q:'Where did Mary lay baby Jesus?',k:'마리아는 아기 예수님을 어디에 누였나요?',opts:['A crib','A manger','A basket','A boat'],okr:['아기 침대','구유','바구니','배'],a:1,ref:'Luke 2:7'},
  {type:'quiz',q:'What does the name "Immanuel" mean?',k:'"임마누엘"의 뜻은?',opts:['God with us','King of kings','Prince of Peace','Light of the world'],okr:['하나님이 우리와 함께','왕의 왕','평강의 왕','세상의 빛'],a:0,ref:'Matthew 1:23'},
- {type:'bomb',title:'CURSED GIFT',kr:'저주받은 선물 💣'},
  {type:'quiz',q:'The wise men followed a star to find Jesus.',k:'동방박사들은 별을 따라 예수님을 찾아왔다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:0,ref:'Matthew 2:2, 9'},
  {type:'quiz',q:'Which gift did the wise men NOT bring?',k:'동방박사들이 가져오지 않은 선물은?',opts:['Gold','Frankincense','Silver','Myrrh'],okr:['황금','유향','은','몰약'],a:2,ref:'Matthew 2:11'},
  {type:'tap',title:'SLEIGH RACE II',kr:'썰매 레이스 2 · 마지막 연타!'},
@@ -246,9 +253,7 @@ const ROUNDS=[
 /* 아이템: 당첨 확률(w)을 바꾸면 밸런스가 바뀌어요 */
 const ITEMS=[
  {id:'steal',ic:'🎯',t:'STEAL',ko:'스틸',en:'Tap any gift you want and take it!',kr:'원하는 사람의 선물을 눌러 가져올 수 있어요!',c:'#e5383b',w:50},
- {id:'shield',ic:'🛡️',t:'SHIELD',ko:'쉴드',en:'Nobody can take your gift this round.',kr:'이번 라운드 동안 아무도 내 선물을 못 가져가요.',c:'#2f6fe0',w:25},
- {id:'star',ic:'⭐',t:'+100',ko:'보너스',en:'You get 100 bonus points!',kr:'보너스 100점을 바로 받아요!',c:'#e8a313',w:15,auto:true},
- {id:'miss',ic:'😅',t:'MISS',ko:'꽝',en:'Better luck next time!',kr:'아쉽지만 꽝! 다음 기회에~',c:'#6b7a99',w:10,auto:true}
+ {id:'shield',ic:'🛡️',t:'SHIELD',ko:'쉴드',en:'Nobody can take your gift this round.',kr:'이번 라운드 동안 아무도 내 선물을 못 가져가요.',c:'#2f6fe0',w:50}
 ];
 const BOTS='Grace Daniel Hannah Joshua Esther Samuel Ruth David Sarah Caleb Lydia Noah Miriam Elijah Naomi Isaac Rebecca Joel Abigail Peter Martha John Leah Paul Anna Timothy Joy Mark Faith Luke'.split(' ');
 const QSEC=10,ISEC=25,PSEC=15,BSEC=10,MAXP=50;
@@ -258,7 +263,7 @@ const FLOW=[{s:'lobby'},{s:'howto',k:0},{s:'howto',k:1},{s:'howto',k:2},{s:'howt
 const HOWTO=[
  {ic:'🎁',t:'Your Gift Number',en:'When the game starts, you get a gift number <b>automatically</b>. The real gifts stay on the table until the very end — only the <b>numbers</b> move around during the game. Check your number on your phone!',ko:'게임이 시작되면 내 선물 번호가 <b>자동으로</b> 정해져요. 실제 선물은 끝까지 앞에 그대로 두고, 게임 중에는 <b>번호만</b> 바뀌어요. 내 번호는 휴대폰에서 확인하세요!'},
  {ic:'❓',t:'Answer & Race',en:'Answer each quiz on your phone within <b>10 seconds</b>. A correct answer gives you <b>+100 points</b>. In the <b>Sleigh Race</b>, tap the big button as fast as you can — the more you tap, the farther your sleigh goes!',ko:'휴대폰으로 퀴즈를 <b>10초 안에</b> 풀어요. 정답이면 <b>+100점</b>! <b>썰매 레이스</b>에서는 큰 버튼을 최대한 빨리 연타하세요. 많이 누를수록 내 썰매가 앞으로 달려가요!'},
- {ic:'🎰',t:'Item Roulette',en:'The <b>7 fastest</b> players spin the Item Roulette.<br>🎯 <b>STEAL</b> — tap the gift you want and take it.<br>🛡️ <b>SHIELD</b> — keep your own gift safe this round.<br>You can choose to use it or not. <b>If you don\'t tap within the time limit, the item disappears</b> and you can\'t take or keep a gift.',ko:'가장 빨랐던 <b>7명</b>은 아이템 룰렛을 돌려요.<br>🎯 <b>STEAL</b> 원하는 선물을 눌러 가져오기 · 🛡️ <b>SHIELD</b> 이번 라운드 내 선물 지키기<br>아이템은 쓰지 않아도 돼요. 단, <b>제한 시간 안에 누르지 않으면 아이템이 사라져</b> 선물을 가져오거나 지킬 수 없어요.'},
+ {ic:'🎰',t:'Item Roulette',en:'The <b>5 fastest</b> players spin the Item Roulette and get one of two items:<br>🎯 <b>STEAL</b> — tap <b>one</b> gift you want and take it.<br>🛡️ <b>SHIELD</b> — keep your own gift safe this round.<br>You can choose to use it or not. <b>If you don\'t tap within the time limit, the item disappears</b> and you can\'t take or keep a gift.',ko:'가장 빨랐던 <b>5명</b>은 아이템 룰렛을 돌려 둘 중 하나를 받아요.<br>🎯 <b>STEAL</b> 원하는 선물 <b>1개</b>를 눌러 가져오기 · 🛡️ <b>SHIELD</b> 이번 라운드 내 선물 지키기<br>아이템은 쓰지 않아도 돼요. 단, <b>제한 시간 안에 누르지 않으면 아이템이 사라져</b> 선물을 가져오거나 지킬 수 없어요.'},
  {ic:'🏁',t:'Take Your Gift',en:'When the game is over, find <b>your final gift number</b>, take that gift from the table and <b>open it</b>! The Top 15 scores will be shown on the big screen.',ko:'게임이 끝나면 <b>내 최종 선물 번호</b>의 선물을 앞에서 가져가 <b>열어 보세요</b>! 큰 화면에 1~15위 점수도 공개돼요.'}
 ];
 ROUNDS.forEach((r,i)=>{FLOW.push({s:'intro',r:i});
@@ -267,7 +272,7 @@ ROUNDS.forEach((r,i)=>{FLOW.push({s:'intro',r:i});
  if(r.type==='bomb')FLOW.push({s:'bomb',r:i});});
 FLOW.push({s:'fintro'},{s:'pick',fin:true},{s:'resolve',fin:true},{s:'ending'});
 
-window.__S=null;const S={gCount:0,free:[],i:0,players:[],me:null,gift:{},wins:{A:0,B:0},last:null,ans:{},taps:{},bp:0,bh:null,lock:false,snd:true,elig:[],item:{},use:{},sel:[],gMode:false,log:[],hl:{},note:{},fin:null,pb:false};
+window.__S=null;const S={moved:{},gCount:0,free:[],i:0,players:[],me:null,gift:{},wins:{A:0,B:0},last:null,ans:{},taps:{},bp:0,bh:null,lock:false,snd:true,elig:[],item:{},use:{},sel:[],gMode:false,log:[],hl:{},note:{},fin:null,pb:false};
 window.__S=S;let T=[];const later=(f,ms)=>T.push(setTimeout(f,ms)),every=(f,ms)=>T.push(setInterval(f,ms));
 const clearT=()=>{T.forEach(t=>{clearTimeout(t);clearInterval(t)});T=[];stopMusic()};
 const cur=()=>FLOW[S.i], R=()=>ROUNDS[cur().r];
@@ -280,7 +285,7 @@ const allNums=()=>[...S.players.map(p=>S.gift[p.id]),...S.free].filter(Boolean);
 const N=()=>S.players.length;
 const rankOf=id=>[...S.players].sort((a,b)=>b.pts-a.pts).findIndex(p=>p.id===id)+1;
 /* 밸런스: 한 라운드 아이템은 인원의 약 17%(30명→5명), 비밀 카드 약 15%, FINAL은 상위 1/3 */
-const CAP=()=>Math.max(1,Math.min(7,N())),FINCAP=()=>Math.max(3,Math.ceil(N()/3)),GR=()=>Math.max(1,Math.floor(N()/15)),SA=()=>Math.max(1,Math.floor(N()/10));
+const CAP=()=>Math.max(1,Math.min(5,N())),FINCAP=()=>Math.max(3,Math.ceil(N()/3)),GR=()=>Math.max(1,Math.floor(N()/15)),SA=()=>Math.max(1,Math.floor(N()/10));
 const drawItem=()=>{let x=Math.random()*ITEMS.reduce((s,i)=>s+i.w,0);for(const it of ITEMS){if((x-=it.w)<0)return it}return ITEMS[0]};
 
 /* ===== 소리 (WebAudio로 직접 연주) ===== */
@@ -330,10 +335,10 @@ function deal(){const nums=shuffle(Array.from({length:GN()},(_,i)=>i+1));S.playe
 function swapGift(a,b,na,nb){const t=S.gift[a];S.gift[a]=S.gift[b];S.gift[b]=t;if(na)S.note[a]=na;if(nb)S.note[b]=nb}
 function tryTake(p,n,locked,shield){const own=S.gift[p.id];if(n===own)return{ok:false,why:'내 선물'};
  if(locked.has(n))return{ok:false,why:`#${n} 이미 이동 🔒`};
- const v=holder(n);if(!v){const fi=S.free.indexOf(n);if(fi<0)return{ok:false,why:'없음'};S.free.splice(fi,1);S.free.push(own);S.free.sort((a,b)=>a-b);S.gift[p.id]=n;S.note[p.id]=`🎉 #${own} → #${n}<br>🆓 남은 선물을 가져왔어요!`;locked.add(n);locked.add(own);S.hl[p.id]='hot';return{ok:true,v:{name:'🆓 남은 선물',id:null},own,free:true}}if(shield.has(n))return{ok:false,why:`#${n} 쉴드 🛡️`};
+ const v=holder(n);if(!v){const fi=S.free.indexOf(n);if(fi<0)return{ok:false,why:'없음'};S.free.splice(fi,1);S.free.push(own);S.free.sort((a,b)=>a-b);if(S.moved[p.id]==null)S.moved[p.id]=own;S.gift[p.id]=n;S.note[p.id]=`🎉 #${own} → #${n}<br>🆓 남은 선물을 가져왔어요!`;locked.add(n);locked.add(own);S.hl[p.id]='hot';return{ok:true,v:{name:'🆓 남은 선물',id:null},own,free:true}}if(shield.has(n))return{ok:false,why:`#${n} 쉴드 🛡️`};
  if(v.role==='santa'&&!v.used){v.used=true;locked.add(n);S.note[v.id]=`🎅 SANTA 카드 발동!<br>${esc(p.name)}님의 공격을 막았어요`;return{ok:false,why:`🎅 ${esc(v.name)} SANTA로 막음`}}
  swapGift(p.id,v.id,`🎉 #${own} → #${n}<br>${esc(v.name)}님의 선물을 가져왔어요!`,`😱 #${n} → #${own}<br>${esc(p.name)}님이 내 선물을 가져갔어요`);
- locked.add(n);locked.add(own);S.hl[p.id]='hot';S.hl[v.id]='hot';return{ok:true,v,own}}
+ locked.add(n);locked.add(own);S.hl[p.id]='hot';S.hl[v.id]='hot';if(S.moved[p.id]==null)S.moved[p.id]=own;if(S.moved[v.id]==null)S.moved[v.id]=n;return{ok:true,v,own}}
 
 /* ===== 화면 그리기 ===== */
 const scr=$('scr');
@@ -344,7 +349,7 @@ function head(){$('rnd').textContent=label(cur());$('sA').textContent=`TEAM A ·
 function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';const q=$('qrc');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}phone();fit();$('bNext').disabled=c.s==='ending';$('bPrev').hidden=c.s!=='howto';$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
 const QRM=(()=>{const n=25,m=[];const fin=(x,y)=>{for(const[a,b]of[[0,0],[n-7,0],[0,n-7]]){const u=x-a,v=y-b;if(u>=0&&u<7&&v>=0&&v<7)return(u===0||u===6||v===0||v===6||(u>1&&u<5&&v>1&&v<5))?1:0;if(u>=-1&&u<8&&v>=-1&&v<8)return 0}return-1};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=fin(x,y);if(f===1||(f===-1&&Math.random()<.48))m.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}return`<svg viewBox="0 0 ${n} ${n}" fill="#0a1430" shape-rendering="crispEdges" aria-hidden="true">${m.join('')}</svg>`})();
 /* 선물 번호표: 사람 자리는 고정, 번호만 바뀌어요 */
-const board=()=>{const cells=[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],p})),...S.free.map(n=>({n}))].sort((a,b)=>a.n-b.n);return `<div class="board" id="board" style="--bc:${Math.max(4,Math.min(10,Math.ceil(cells.length/4)))}">${cells.map(({n,p})=>p?`<div class="gt ${p.team} ${S.hl[p.id]||''}"><b>#${n}</b><span>${esc(p.name)}</span></div>`:`<div class="gt free"><b>#${n}</b><span>🆓 남음</span></div>`).join('')||'<p class="sub">(참가자 없음 · 테스트 모드)</p>'}</div>`};
+const board=()=>{const cells=[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],p})),...S.free.map(n=>({n}))].sort((a,b)=>a.n-b.n);return `<div class="board" id="board" style="--bc:${Math.max(4,Math.min(10,Math.ceil(cells.length/4)))}">${cells.map(({n,p})=>p?`<div class="gt ${p.team} ${S.hl[p.id]||''} ${S.moved[p.id]!=null?'mv':''}"><b>#${n}</b><span>${esc(p.name)}</span>${S.moved[p.id]!=null?`<em>#${S.moved[p.id]} ➜ #${n}</em>`:''}</div>`:`<div class="gt free"><b>#${n}</b><span>🆓 남음</span></div>`).join('')||'<p class="sub">(참가자 없음 · 테스트 모드)</p>'}</div>`};
 const rope=()=>`<div class="rope"><span class="ea">A</span><div class="ln"></div><div class="ctr"></div><div class="mk" id="mk"></div><span class="eb">B</span></div>`;
 const banner=L=>`<h2 class="big pop" style="margin-top:14px">${L.win?`<span class="t${L.win}">TEAM ${L.win} WINS!</span>`:'DRAW!'}</h2>`;
 const mvp=(L,t)=>L.mvp?`<p class="mid" style="margin-top:8px">👑 <span class="gold">${esc(L.mvp.name)}</span> <span class="sub">${t}</span></p>`:'';
@@ -383,11 +388,11 @@ const V={
    ${banner(L)}${mvp(L,'⚡ 가장 빨리 맞힌 사람')}`},
  tap:c=>{const r=ROUNDS[c.r];return `<h2 class="mid">🛷 ${esc(r.title)}</h2><p class="sub">${esc(r.kr)} · 개인전! 각자 휴대폰에서 연타하면 내 썰매가 달려요</p><div class="ring" id="ring" style="margin-top:12px">3</div><h3 class="mid gold" style="margin:8px 0">🏁 LIVE TOP 8</h3><div class="race" id="race"></div>`},
  tapres:()=>{const L=S.last,top=L.W.slice(0,10);return `<h2 class="big pop">FINISH! 🏁</h2><p class="mid" style="margin-top:8px">상위 <b class="gold">${Math.ceil(N()/2)}명 +100점</b> · TOP <b class="gold">${CAP()}명</b>은 아이템 룰렛!</p><ol class="lb" style="max-width:720px;margin:14px auto 0">${top.map((p,i)=>`<li class="${i<3?'m'+i:''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm t${p.team}">${esc(p.name)}</span><span class="gf">🛷</span><b>${S.taps[p.id]||0} taps</b></li>`).join('')||'<li>참가자 없음</li>'}</ol>`},
- items:()=>`<h2 class="mid">🎰 ITEM ROULETTE</h2><p class="sub">빠른 순서 <b class="gold">${S.elig.length}명</b>이 아이템을 뽑았어요 · 휴대폰에서 <b>[사용하기]</b> 또는 <b>[버리기]</b> · 안 고르면 소멸<br>🎯 STEAL은 <b class="gold">먼저 확정한 사람부터</b> 처리 · 원하는 선물이 이미 옮겨졌으면 2순위 → 3순위 선물로</p>
+ items:()=>`<h2 class="mid">🎰 ITEM ROULETTE</h2><p class="sub">빠른 순서 <b class="gold">${S.elig.length}명</b>이 아이템을 뽑았어요 · 휴대폰에서 <b>[사용하기]</b> 또는 <b>[버리기]</b> · 안 고르면 소멸<br>🎯 STEAL은 <b class="gold">먼저 확정한 사람부터</b> 처리 · 고른 선물이 이미 다른 사람에게 옮겨졌으면 ⏰ 늦어서 실패</p>
    <div class="ring" id="ring" style="margin-top:10px">${ISEC}</div>${itemWheel()}
    <div class="ilist" id="ilist">${ilist()}</div>
    <div class="rules">${ITEMS.map(it=>`<span>${it.ic} <b>${it.t}</b> ${it.kr}</span>`).join('')}</div>`,
- pick:()=>`<h2 class="mid">🏁 FINAL STEAL</h2><p class="sub" style="margin-top:6px">점수 높은 순서 <b class="gold">${S.elig.length}명</b> · 휴대폰에서 <b>갖고 싶은 선물 최대 3개</b>를 누르세요 · <b class="gold">먼저 확정한 사람부터</b> 1→2→3순위로 처리 · ${PSEC}초</p>
+ pick:()=>`<h2 class="mid">🏁 FINAL STEAL</h2><p class="sub" style="margin-top:6px">점수 높은 순서 <b class="gold">${S.elig.length}명</b> · 휴대폰에서 <b>갖고 싶은 선물 1개</b>를 누르세요 · <b class="gold">먼저 확정한 사람부터</b> 처리 · ${PSEC}초</p>
    <div class="ring" id="ring" style="margin-top:10px">${PSEC}</div><div class="ilist" id="ilist">${ilist()}</div>${board()}`,
  resolve:c=>`<h2 class="mid">${c.fin?'🏁 FINAL RESULT':'🔁 GIFT EXCHANGE'}</h2><div class="rz" style="margin-top:12px"><div>${board()}</div><div class="log" id="log">${S.log.map(l=>`<div>${l}</div>`).join('')}</div></div><p class="wait pulse" id="rwait" style="visibility:hidden">정리 완료 · 리더가 [다음 ▶]을 눌러요</p>`,
  bomb:()=>{const h=byId(S.bh);return `<p class="mid gold">BOMB ${S.bp} / 3</p><div class="bomb" id="bomb">💣</div>
@@ -408,7 +413,7 @@ function ilist(){return S.elig.map((id,i)=>{const p=byId(id),it=S.item[id],u=S.u
  return `<span class="${u||(it&&it.auto&&S.revealed)?'ok':''}">${i+1}. ${esc(p.name)} ${it&&S.revealed?`${it.ic} ${it.t}`:''} · ${st}</span>`}).join('')||'<span>대상 없음</span>'}
 
 /* ===== 단계 시작 ===== */
-function enter(){const c=cur();S.lock=false;S.gMode=false;S.fin=null;S.pb=false;if(c.s!=='resolve')S.hl={};draw();
+function enter(){const c=cur();S.lock=false;S.gMode=false;S.fin=null;S.pb=false;if(c.s!=='resolve'){S.hl={};S.moved={}}draw();
  if(c.s==='lobby'){music();return}
  if(c.s==='deal'){deal();SFX.fan();draw();confetti();return}
  if(c.s==='roles'){SFX.whoosh();const pool=shuffle(S.players.filter(p=>p.id!==S.me));const m=me();if(m)m.role='grinch';else if(pool[0])pool.shift().role='grinch';pool.slice(0,GR()-1).forEach(p=>p.role='grinch');pool.slice(Math.max(0,GR()-1),Math.max(0,GR()-1)+SA()).forEach(p=>p.role='santa');S.players.forEach(p=>p.used=false);phone();return}
@@ -474,7 +479,7 @@ function runItems(){const L=S.last||{};S.elig=(L.W||[]).slice(0,CAP()).map(p=>p.
   S.elig.filter(id=>byId(id)?.bot&&!S.item[id].auto).forEach(id=>later(()=>{decide(id,Math.random()<.85)},rnd(1500,9000)));
   checkItems();countdown(ISEC,()=>{finishItems();go()})},2600)}
 function decide(id,use,cc){if(cur().s!=='items'||S.use[id]||!S.revealed)return;const it=S.item[id];let c=[];
- if(use&&it.id==='steal'){c=cc&&cc.length?cc.slice(0,3):byId(id)?.bot?shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,3):[];if(!c.length)return}
+ if(use&&it.id==='steal'){c=cc&&cc.length?cc.slice(0,1):byId(id)?.bot?shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,1):[];if(!c.length)return}
  S.use[id]={use,c,t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();if(id===S.me){SFX.pop();phone()}checkItems()}
 function checkItems(){if(S.elig.every(id=>S.item[id].auto||S.use[id])){T.forEach(x=>{clearInterval(x);clearTimeout(x)});T=[];S.fin=()=>{finishItems()};later(()=>{finishItems();go()},900)}}
 function finishItems(){S.revealed=true;S.fin=null}
@@ -482,12 +487,12 @@ function finishItems(){S.revealed=true;S.fin=null}
 /* ----- FINAL STEAL ----- */
 function runPick(){S.elig=[...S.players].sort((a,b)=>b.pts-a.pts).slice(0,FINCAP()).map(p=>p.id);S.item={};S.use={};S.sel=[];S.note={};
  S.elig.forEach(id=>S.item[id]=ITEMS[0]);S.revealed=true;draw();music();
- S.elig.filter(id=>byId(id)?.bot).forEach(id=>later(()=>{if(cur().s!=='pick'||S.use[id])return;S.use[id]={use:true,c:shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,3),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();chk()},rnd(1500,12000)));
+ S.elig.filter(id=>byId(id)?.bot).forEach(id=>later(()=>{if(cur().s!=='pick'||S.use[id])return;S.use[id]={use:true,c:shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,1),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();chk()},rnd(1500,12000)));
  const chk=()=>{if(S.elig.every(id=>S.use[id])){T.forEach(x=>{clearInterval(x);clearTimeout(x)});T=[];later(go,900)}};S.chk=chk;
  countdown(PSEC,go)}
 
 /* ----- 교환 정리 ----- */
-function runResolve(){const c=cur();S.log=[];S.hl={};draw();const steps=[];const locked=new Set(),shield=new Set();
+function runResolve(){const c=cur();S.log=[];S.hl={};S.moved={};draw();const steps=[];const locked=new Set(),shield=new Set();
  const users=S.elig.filter(id=>S.use[id]&&S.use[id].use).map(byId).filter(Boolean);
  const sh=users.filter(p=>S.item[p.id].id==='shield'),st=users.filter(p=>S.item[p.id].id==='steal').sort((a,b)=>S.use[a.id].t-S.use[b.id].t);
  const others=S.elig.map(byId).filter(p=>p&&!(S.use[p.id]&&S.use[p.id].use&&!S.item[p.id].auto));
@@ -516,9 +521,9 @@ function nextBomb(){S.bp++;S.note={};S.hl={};const pool=S.players.filter(p=>p.id
 
 /* ===== 참가자 휴대폰 화면 ===== */
 const ph=$('ph'),pf=$('phone');
-function grid(max){const m=me();const ps=S.players.filter(p=>p.id!==m.id);
- const cells=[...ps.map(p=>({n:S.gift[p.id],w:esc(p.name)})),...S.free.map(n=>({n,w:'🆓 남은 선물',f:1}))];
- return `<div class="ng">${cells.map(({n,w,f})=>{const i=S.sel.indexOf(n);return `<button type="button" data-n="${n}" class="${i>=0?'sel':''} ${f?'fr':''}"><b>#${n}</b><small>${w}</small>${i>=0&&max>1?`<i>${i+1}</i>`:''}</button>`}).join('')}</div>`}
+function grid(max){const m=me();
+ const cells=[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],w:p.id===m.id?'⭐ 나 (Me)':esc(p.name),mine:p.id===m.id})),...S.free.map(n=>({n,w:'🆓 남은 선물',f:1}))].sort((a,b)=>a.n-b.n);
+ return `<div class="ng">${cells.map(({n,w,f,mine})=>{const i=S.sel.indexOf(n);return `<button type="button" data-n="${n}" class="${i>=0?'sel':''} ${f?'fr':''} ${mine?'mine':''}" ${mine?'disabled':''}><b>#${n}</b><small>${w}</small></button>`}).join('')}</div>`}
 function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
  if(PLAY&&S.closed)return;
  if(!m&&PLAY&&S.me){ph.innerHTML=S.late?`<div style="font-size:70px;margin-top:40px">⏰</div><h2 class="f" style="font-size:28px">입장이 마감됐어요</h2><p>게임이 이미 시작됐거나 인원(50명)이 다 찼어요<br>큰 화면으로 함께 즐겨 주세요!</p>`:`<div style="font-size:70px;margin-top:40px" class="pulse">🎁</div><h2 class="f" style="font-size:28px">입장 중…</h2><p>잠시만 기다려 주세요</p>`;requestAnimationFrame(fit);return}
@@ -532,7 +537,7 @@ function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
  const inGame=!['lobby','howto','deal','roles','ending'].includes(c.s);
  const card=S.pb?'':m.role==='grinch'&&!m.used&&inGame&&!S.gMode?`<button class="pbtn" id="bRole" type="button" style="margin-top:auto">😈 GRINCH 카드 사용</button>`:m.role==='santa'&&!m.used&&inGame?`<p style="margin-top:auto;font-size:14px">🎅 SANTA 카드 대기 중 · 누가 내 선물을 노리면 1번 자동으로 막아요</p>`:'';
  let b='';
- if(S.pb)b=`<div class="mb">${[...S.players].sort((a,b)=>S.gift[a.id]-S.gift[b.id]).map(p=>`<span class="${p.id===m.id?'me':''}"><b>#${S.gift[p.id]}</b> ${esc(p.name)}</span>`).join('')}${S.free.map(n=>`<span><b>#${n}</b> 🆓 남음</span>`).join('')}</div>`;
+ if(S.pb)b=`<div class="mb">${[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],h:`<span class="${p.id===m.id?'me':''}"><b>#${S.gift[p.id]}</b> ${esc(p.name)}${S.moved[p.id]!=null?` <em>← #${S.moved[p.id]}</em>`:''}</span>`})),...S.free.map(n=>({n,h:`<span><b>#${n}</b> 🆓 남음</span>`}))].sort((a,b)=>a.n-b.n).map(x=>x.h).join('')}</div>`;
  else if(S.gMode)b=`<p style="margin:0">😈 가져올 선물을 누르세요</p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bCancel" style="flex:1;background:#0005;color:#fff">취소</button><button class="pbtn" type="button" id="bOk" style="flex:1.4" ${S.sel.length?'':'disabled'}>가져오기 ${S.sel.map(n=>'#'+n).join('')}</button></div>`;
  else if(c.s==='lobby')b=`<div style="font-size:90px;margin-top:40px">${m.team==='A'?'🔴':'🟢'}</div><h2 class="f" style="font-size:44px">TEAM ${m.team}</h2><p>${m.no}번째 입장 · 게임 시작을 기다리는 중…</p>`;
  else if(c.s==='howto')b=`<p style="margin-top:16px">HOW TO PLAY · ${c.k+1} / 4</p><div style="font-size:70px">${HOWTO[c.k].ic}</div><h2 class="f" style="font-size:30px">${HOWTO[c.k].t}</h2><div class="role" style="text-align:left;font-size:15px;line-height:1.5">${HOWTO[c.k].en}<hr style="border:0;border-top:1px solid #fff4">${HOWTO[c.k].ko}</div>`;
@@ -549,11 +554,11 @@ function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
    else if(!S.revealed)b=`<p style="margin-top:20px">아이템 룰렛!</p><div class="pspin">${ITEMS.map(x=>`<span>${x.ic}</span>`).join('')}</div><p>두구두구두구…</p>`;
    else b=`<div class="role pop"><div style="font-size:70px">${it.ic}</div><h2 class="f" style="font-size:30px">${it.t} <small>${it.ko}</small></h2><p style="margin:6px 0">${it.en}<br>${it.kr}</p></div>`+
      (it.auto?`<p>✔ 자동 적용됐어요</p>`:u?`<p style="font-size:20px">${u.use?(it.id==='steal'?`🎯 노리는 선물<br>${u.c.map(n=>`#${n}`).join(' → ')}`:'🛡️ 쉴드 사용!'):'✖ 버렸어요 (소멸)'}</p><p>결과를 기다리세요</p>`:
-     it.id==='steal'?`<p style="margin:0;font-size:15px">갖고 싶은 선물을 최대 3개 누르세요<br>1순위를 누가 먼저 가져갔으면 → 2순위 → 3순위로 시도해요 · 빨리 확정할수록 유리!</p>${grid(3)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">버리기</button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 사용하기</button></div>`:
+     it.id==='steal'?`<p style="margin:0;font-size:15px">가져올 선물 <b>1개</b>를 누르세요<br>빨리 확정할수록 유리! 누가 먼저 가져가면 실패해요</p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">버리기</button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 사용하기</button></div>`:
      `<p style="margin:0">지금 사용할까요? 안 쓰면 사라져요</p><div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">버리기</button><button class="pbtn" type="button" id="bUse" style="flex:1.4">🛡️ 사용하기</button></div>`)}
  else if(c.s==='pick'){const mine=S.elig.includes(m.id),u=S.use[m.id];
    b=!mine?`<div style="font-size:80px;margin-top:40px">👀</div><p>상위 ${S.elig.length}명이 고르는 중이에요<br>내 선물 #${g}이 노려질 수도…</p>`:u?`<div style="font-size:70px;margin-top:30px">🎯</div><p style="font-size:20px">노리는 선물<br>${u.c.map(n=>`#${n}`).join(' → ')}</p><p>결과를 기다리세요</p>`:
-   `<p style="margin:0;font-size:15px">🏁 FINAL · 갖고 싶은 선물을 최대 3개 누르세요 (1순위 → 2순위 → 3순위)</p>${grid(3)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">지금 선물 유지</button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 확정</button></div>`}
+   `<p style="margin:0;font-size:15px">🏁 FINAL · 가져올 선물 <b>1개</b>를 누르세요 · 빨리 확정할수록 유리!</p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">지금 선물 유지</button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 확정</button></div>`}
  else if(c.s==='bomb'&&S.bh===m.id&&!S.bDone)b=S.bChoice?`<div class="bomb" style="font-size:100px">💣</div><h2 class="f" style="font-size:28px">#${S.bChoice}와 교환 예정!</h2>`:`<p style="margin:0">💣 폭탄이 당신에게! 바꿀 사람의 선물을 누르세요</p>${grid(1)}<button class="pbtn" type="button" id="bOk" ${S.sel.length?'':'disabled'}>💣 이 선물과 교환 ${S.sel.map(n=>'#'+n).join('')}</button>`;
  else if(c.s==='resolve'||c.s==='bomb')b=`<p style="margin-top:24px">지금 내 선물 번호 · My gift</p><h2 class="f" style="font-size:80px">#${g}</h2>${S.note[m.id]?`<div class="role pop" style="font-size:20px">${S.note[m.id]}</div>`:`<p style="opacity:.85">번호 변화 없음 👍</p>`}`;
  else if(c.s==='ending')b=`<p style="margin-top:24px">🎄 MERRY CHRISTMAS</p><p>당신의 최종 선물 · Your gift</p><div class="emo f" style="font-size:120px;font-weight:700">#${g}</div><p>앞에서 <b>#${g}</b> 선물을 가져가 열어 보세요!<br>${rankOf(m.id)}위 · ${m.pts}점</p>`;
@@ -561,7 +566,7 @@ function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on('bPb',()=>{S.pb=!S.pb;phone()});
  ph.querySelectorAll('.opt').forEach(x=>x.onclick=()=>act('ans',{i:+x.dataset.i}));
- const max=S.gMode||c.s==='bomb'?1:3;
+ const max=1;
  ph.querySelectorAll('.ng button').forEach(x=>x.onclick=()=>{const n=+x.dataset.n,i=S.sel.indexOf(n);if(i>=0)S.sel.splice(i,1);else{if(max===1)S.sel=[];if(S.sel.length<max)S.sel.push(n)}SFX.pop();phone()});
  on('bOk',()=>{if(!S.sel.length)return;const n=S.sel[0];if(S.gMode){S.gMode=false;S.sel=[];return act('grinch',{n})}if(c.s==='bomb')act('bomb',{n})});
  on('bUse',()=>{if(S.item[m.id]?.id==='steal'&&!S.sel.length)return;act(c.s==='pick'?'pick':'use',{use:true,c:[...S.sel]})});
@@ -571,7 +576,7 @@ function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
  const bt=$('bTap');if(bt)bt.onpointerdown=e=>{e.preventDefault();if(!S.tapOn)return;S.taps[m.id]++;const t=$('myT');t.textContent=S.taps[m.id];t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');
   bt.classList.remove('hit');void bt.offsetWidth;bt.classList.add('hit');const f=document.createElement('span');f.className='plus';f.textContent='+1';f.style.left=(30+Math.random()*40)+'%';ph.appendChild(f);setTimeout(()=>f.remove(),600);
   try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}tone(500+S.taps[m.id]%12*40,.05,'square',.05)}}
-function grinch(m,n){S.gMode=false;S.sel=[];m.used=true;S.note={};const r=tryTake(m,n,new Set(),new Set());const ov=$('ov');
+function grinch(m,n){S.gMode=false;S.sel=[];m.used=true;S.note={};S.moved={};const r=tryTake(m,n,new Set(),new Set());const ov=$('ov');
  ov.innerHTML=`<div class="pop"><div style="font-size:130px">😈</div><h2 class="big">GRINCH!</h2><p class="mid" style="margin-top:12px">${r.ok?`<span class="t${m.team}">${esc(m.name)}</span>님이 ${esc(r.v.name)}님의 <b class="gold">#${n}</b>을 가져갔어요! <span class="sub">(${esc(r.v.name)} → #${r.own})</span>`:`${r.why} · 실패!`}</p></div>`;
  ov.className='on';SFX.boom();confetti();setTimeout(()=>{ov.className=''},3200);const b=$('board');if(b)b.outerHTML=board();phone();fit()}
 
@@ -583,7 +588,7 @@ function act(t,d){if(PLAY){if(!S.me)return;rref('act').push({pid:S.me,t,...d});o
 function handleAct(pid,t,d){const c=cur(),m=byId(pid);if(!m)return;
  if(t==='ans')return answer(pid,d.i,Date.now()-S.qt0);
  if(t==='use')return decide(pid,!!d.use,d.c||[]);
- if(t==='pick'){if(c.s!=='pick'||!S.elig.includes(pid)||S.use[pid])return;S.use[pid]={use:!!d.use&&!!(d.c||[]).length,c:(d.c||[]).slice(0,3),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();phone();S.chk&&S.chk();return}
+ if(t==='pick'){if(c.s!=='pick'||!S.elig.includes(pid)||S.use[pid])return;S.use[pid]={use:!!d.use&&!!(d.c||[]).length,c:(d.c||[]).slice(0,1),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();phone();S.chk&&S.chk();return}
  if(t==='bomb'){if(c.s==='bomb'&&S.bh===pid&&!S.bDone){S.bChoice=d.n;phone()}return}
  if(t==='grinch'){if(m.role==='grinch'&&!m.used&&!['lobby','howto','deal','roles','ending'].includes(c.s))grinch(m,d.n)}}
 let pubT=null,pubLast=0;
@@ -591,7 +596,7 @@ function pub(){if(!LIVE||PLAY)return;const now=Date.now();if(pubT)return;const w
 function snap(){const c=cur(),L=S.last;const o={i:S.i,players:S.players.map(p=>({id:p.id,no:p.no,name:p.name,team:p.team,pts:p.pts,role:p.role||'',used:!!p.used,gain:p.gain||0})),
  gift:S.gift,free:S.free,wins:S.wins,ans:Object.fromEntries(Object.entries(S.ans||{}).map(([k,v])=>[k,v.i])),elig:S.elig,
  item:Object.fromEntries(Object.entries(S.item||{}).map(([k,v])=>[k,v.id])),use:Object.fromEntries(Object.entries(S.use||{}).map(([k,v])=>[k,{use:!!v.use,c:v.c||[]}])),
- revealed:!!S.revealed,note:S.note,bh:S.bh||'',bDone:!!S.bDone,bChoice:S.bChoice||0,qDone:!!S.qDone,tapOn:!!S.tapOn,taps:c.s==='tap'||c.s==='tapres'?S.taps:null,
+ revealed:!!S.revealed,note:S.note,moved:S.moved,bh:S.bh||'',bDone:!!S.bDone,bChoice:S.bChoice||0,qDone:!!S.qDone,tapOn:!!S.tapOn,taps:c.s==='tap'||c.s==='tapres'?S.taps:null,
  last:L?{win:L.win||'',x:L.x||'',ca:L.ca||0,cb:L.cb||0,nOk:L.nOk||0,nNo:L.nNo||0,nNa:L.nNa||0,mvp:L.mvp?L.mvp.id:'',W:(L.W||[]).map(p=>p.id)}:null,gCount:S.gCount||0};
  return JSON.parse(JSON.stringify(o))}
 /* 참가자 쪽 */
@@ -599,7 +604,7 @@ let PEND={},myTap={i:-1,n:0},lastKey='';
 function optimistic(t,d){PEND.i=S.i;if(t==='ans'){PEND.ans=d.i;S.ans[S.me]={i:d.i}}if(t==='use'||t==='pick'){PEND.use={use:!!d.use,c:d.c||[]};S.use[S.me]=PEND.use}if(t==='bomb'){PEND.b=d.n;S.bChoice=d.n}if(t==='grinch'){const m=me();if(m)m.used=true}}
 function applySnap(v){if(!v)return;const stageChanged=v.i!==S.i;S.i=v.i||0;S.players=v.players||[];S.gift=v.gift||{};S.free=v.free||[];S.wins=v.wins||{A:0,B:0};
  S.ans=Object.fromEntries(Object.entries(v.ans||{}).map(([k,x])=>[k,{i:x}]));S.elig=v.elig||[];S.item=Object.fromEntries(Object.entries(v.item||{}).map(([k,x])=>[k,ITEMS.find(it=>it.id===x)]));
- S.use=Object.fromEntries(Object.entries(v.use||{}).map(([k,x])=>[k,{use:x.use,c:x.c||[]}]));S.revealed=v.revealed;S.note=v.note||{};S.bh=v.bh;S.bDone=v.bDone;S.bChoice=v.bChoice||null;S.qDone=v.qDone;S.tapOn=v.tapOn;S.gCount=v.gCount||0;
+ S.use=Object.fromEntries(Object.entries(v.use||{}).map(([k,x])=>[k,{use:x.use,c:x.c||[]}]));S.revealed=v.revealed;S.note=v.note||{};S.moved=v.moved||{};S.bh=v.bh;S.bDone=v.bDone;S.bChoice=v.bChoice||null;S.qDone=v.qDone;S.tapOn=v.tapOn;S.gCount=v.gCount||0;
  const L=v.last;S.last=L?{...L,win:L.win||null,mvp:byId(L.mvp)||null,W:(L.W||[]).map(byId).filter(Boolean)}:null;
  if(stageChanged){S.sel=[];S.gMode=false;if(myTap.i!==S.i)myTap={i:S.i,n:0}}
  S.taps=v.taps||{};if(S.me)S.taps[S.me]=Math.max(S.taps[S.me]||0,myTap.i===S.i?myTap.n:0);
