@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Clash 선물 쟁탈전</title>
+<meta name="claude:search" content="A Christmas gift exchange party game for about 30 people, run on a big screen with each player joining on a phone. Players are split evenly into a red and a green team, answer Christmas quizzes, race sleighs by tapping, spin a roulette that decides how gifts are swapped, and dodge a cursed gift bomb. Night-sky design with falling snow, a tug-of-war rope and confetti; works like a Kahoot-style party quiz with a demo mode of simulated players.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1430;--bg2:#13224a;--ink:#f6f1e3;--mute:#a9b4d6;--A:#e5383b;--B:#1fa463;--gold:#f6c445;--card:#172a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1d3570 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 "Jua","Fredoka",system-ui,sans-serif;overflow:hidden;height:100vh;height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3,.f{font-family:"Fredoka","Jua",sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;width:100%;max-width:1500px;margin:0 auto;flex:none}
+.logo{font-family:Fredoka;font-weight:700;font-size:26px;letter-spacing:.5px}
+.logo b{color:var(--gold)}
+.rnd{background:#ffffff14;padding:6px 14px;border-radius:99px;font-size:15px}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{padding:6px 14px;border-radius:99px;font-family:Fredoka;font-weight:600}
+.chip.A{background:var(--A)}.chip.B{background:var(--B)}
+.wrap{position:relative;z-index:2;flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);gap:16px;padding:0 16px 10px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.logo{font-size:17px}.logo .em{display:none}.rnd{font-size:12px;padding:4px 10px}.chips{gap:5px}.chip{padding:4px 9px;font-size:12px}.wrap{padding:0 10px 8px}}
+#stage{position:relative;background:linear-gradient(160deg,#152a5ccc,#0c1838ee);border:1px solid #ffffff1f;border-radius:24px;height:100%;min-height:0;overflow:hidden;box-shadow:0 30px 80px #0008}
+#scr{position:absolute;left:50%;top:50%;text-align:center;transform:translate(-50%,-50%);transform-origin:50% 50%}
+.demo{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<header class="top">
+  <div class="logo">GIFT <b>CLASH</b><span class="em"> 🎁</span></div>
+  <div class="rnd" id="rnd">입장 대기</div>
+  <div class="chips"><span class="chip A" id="sA">TEAM A · 0승</span><span class="chip B" id="sB">TEAM B · 0승</span></div>
+</header>
+<div class="wrap">
+<main id="stage" aria-live="polite"><div id="scr"></div><canvas id="conf" aria-hidden="true"></canvas><div id="ov"></div></main>
+<style>
+#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ov{position:absolute;inset:0;display:none;place-items:center;background:#000b;z-index:5;padding:20px}
+#ov.on{display:grid;animation:pop .4s}
+.big{font-size:clamp(44px,8vw,110px);font-weight:700}
+.mid{font-size:clamp(24px,3.4vw,44px)}
+.sub{font-size:clamp(17px,2vw,24px);color:var(--mute)}
+.gold{color:var(--gold)}.tA{color:var(--A)}.tB{color:var(--B)}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
+.pulse{animation:pulse 1.2s infinite}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:center;text-align:left}
+@media(max-width:760px){.lobby{grid-template-columns:minmax(0,1fr);text-align:center}}
+.qr{width:min(240px,62vw);margin:18px auto 0;background:#fff;border-radius:20px;padding:14px}
+.qr svg{display:block;width:100%;height:auto}
+.vs{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 14px}
+.cnt{border-radius:22px;padding:14px 26px;font-family:Fredoka;font-weight:700;font-size:clamp(28px,4vw,52px)}
+.cnt.A{background:var(--A)}.cnt.B{background:var(--B)}
+.cnt small{display:block;font-size:15px;font-weight:500;opacity:.9}
+.plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mclose{display:none}@media(max-width:980px){.mclose{display:inline}}
+.pc{padding:6px 12px;border-radius:99px;font-size:15px;animation:pop .4s}
+.pc.A{background:#e5383b33;border:2px solid var(--A)}.pc.B{background:#1fa46333;border:2px solid var(--B)}
+.sbtn{background:var(--gold);color:#1b1300;padding:10px 18px;font-family:Fredoka;font-weight:600;margin-top:16px}
+.ghost{background:#ffffff1a;color:var(--ink);padding:10px 18px}
+</style>
+<aside id="phoneWrap">
+  <div class="pcap" id="pcap">참가자 휴대폰 미리보기 · 데모 <span class="mclose">· 바깥을 누르면 닫혀요</span></div>
+  <div id="phone"><div id="ph"></div></div>
+</aside>
+<style>
+#phoneWrap{display:flex;flex-direction:column;min-height:0;height:100%}
+.pcap{font-size:13px;color:var(--mute);text-align:center;margin-bottom:6px;flex:none}
+#phone{position:relative;flex:1;min-height:0;max-height:720px;border:10px solid #050a18;border-radius:42px;background:#0f1d42;overflow:hidden;box-shadow:0 20px 60px #0009;transition:background .4s}
+@media(max-width:980px){#phoneWrap{display:none;position:fixed;inset:0;z-index:20;background:#000d;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;align-items:center}#phoneWrap.show{display:flex}#phone{width:min(360px,100%);max-height:none}.pcap{font-size:15px;color:#fff}}
+#phone.A{background:linear-gradient(180deg,#e5383b,#8e1316)}#phone.B{background:linear-gradient(180deg,#1fa463,#0b5a33)}
+#ph{position:absolute;left:0;top:0;width:100%;min-height:100%;padding:22px 18px;display:flex;flex-direction:column;gap:12px;text-align:center;transform-origin:50% 0}
+#ph .tag{background:#0005;border-radius:99px;padding:6px 12px;font-size:14px;align-self:center}
+#ph input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:0;width:100%}
+#ph .opt{padding:16px;font-size:19px;color:#fff;text-align:left;display:flex;gap:10px;align-items:center}
+.pbtn{background:#fff;color:#0a1430;padding:14px;font-family:Fredoka;font-weight:700;font-size:18px}
+.tap{flex:1;min-height:260px;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#fff7,#0000 45%),var(--gold);color:#3a2800;font-family:Fredoka;font-weight:700;font-size:44px;box-shadow:0 10px 0 #a77e10;align-self:center;width:240px;flex:none}
+.tap:active{transform:translateY(8px);box-shadow:0 2px 0 #a77e10}
+.role{background:#0007;border:2px solid var(--gold);border-radius:18px;padding:14px}
+.emo{font-size:150px;line-height:1;animation:pulse 1.2s infinite}
+</style>
+</div>
+<footer class="ctrl">
+  <button class="ghost" id="bSnd" type="button">🔊<span class="tx"> 소리</span></button>
+  <button class="ghost" id="bFs" type="button">⛶<span class="tx"> 전체화면</span></button>
+  <button class="ghost" id="bPh" type="button">📱<span class="tx"> 미리보기</span></button>
+  <span class="hint" id="hint">Space / → 다음</span>
+  <button id="bNext" type="button">다음 ▶</button>
+</footer>
+<style>
+.ctrl{position:relative;flex:none;z-index:4;display:flex;gap:8px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#060d22ee;border-top:1px solid #ffffff1a}
+.hint{color:var(--mute);font-size:14px;margin-left:auto}
+button,.chip,.rnd,.logo{white-space:nowrap}
+@media(max-width:600px){.tx{display:none}.hint{display:none}.ctrl .ghost{padding:8px 10px;font-size:14px}#bNext{margin-left:auto;padding:8px 18px;font-size:18px}}
+#bNext{background:var(--gold);color:#1b1300;padding:10px 28px;font-family:Fredoka;font-weight:700;font-size:20px}
+#bNext:disabled{opacity:.35;cursor:not-allowed}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px auto 0;max-width:1000px}
+.o{border-radius:20px;padding:18px 22px;font-size:clamp(20px,2.4vw,32px);text-align:left;display:flex;gap:14px;align-items:center;color:#fff;transition:.3s}
+.o small{display:block;font-size:.6em;opacity:.85}
+.c0{background:#e5383b}.c1{background:#2f6fe0}.c2{background:#e8a313}.c3{background:#1fa463}
+.o.dim{opacity:.18;transform:scale(.96)}.o.win{outline:6px solid #fff;transform:scale(1.04)}
+.ring{width:110px;height:110px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka;font-weight:700;font-size:44px}
+.rope{position:relative;height:70px;margin:30px auto 0;max-width:900px}
+.rope .ln{position:absolute;left:0;right:0;top:32px;height:8px;background:repeating-linear-gradient(90deg,#d9b878 0 14px,#a98747 14px 28px);border-radius:6px}
+.rope .mk{position:absolute;top:8px;left:50%;width:6px;height:56px;background:var(--gold);transition:left .5s cubic-bezier(.3,1.4,.5,1);border-radius:4px}
+.rope .mk::after{content:"🎁";position:absolute;top:-34px;left:-14px;font-size:30px}
+.rope .ctr{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #fff5}
+.rope .ea,.rope .eb{position:absolute;top:24px;font-family:Fredoka;font-weight:700}
+.rope .ea{left:-4px;color:var(--A)}.rope .eb{right:-4px;color:var(--B)}
+.track{position:relative;height:96px;margin:14px auto;max-width:1000px;border-radius:20px;overflow:hidden}
+.track.A{background:linear-gradient(90deg,#e5383b44,#e5383b11)}.track.B{background:linear-gradient(90deg,#1fa46344,#1fa46311)}
+.track .fin{position:absolute;right:30px;top:0;bottom:0;width:12px;background:repeating-linear-gradient(0deg,#fff 0 12px,#000 12px 24px)}
+.sled{position:absolute;top:14px;left:0;font-size:58px;transition:left .15s linear}
+.track .lab{position:absolute;left:12px;bottom:6px;font-size:14px;opacity:.85}
+.wheel{width:min(420px,70vw);aspect-ratio:1;border-radius:50%;margin:16px auto;position:relative;border:10px solid var(--gold);box-shadow:0 0 60px #f6c44555;transition:transform 4.2s cubic-bezier(.12,.8,.18,1)}
+.wl{position:absolute;left:50%;top:50%;width:46%;transform-origin:0 50%;text-align:right;padding-right:16px;font-family:Fredoka;font-weight:700;font-size:clamp(13px,1.7vw,18px);color:#fff;text-shadow:0 2px 4px #0008;margin-top:-12px}
+.pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:46px;z-index:3;filter:drop-shadow(0 4px 4px #0009)}
+.wz{position:relative;width:min(420px,70vw);margin:auto}
+.xcard{max-width:900px;margin:auto;background:var(--card);border:3px solid var(--gold);border-radius:30px;padding:clamp(20px,4vw,44px)}
+.xi{font-size:clamp(70px,10vw,120px)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.rules span{background:#ffffff14;border-radius:99px;padding:6px 14px;font-size:15px}
+.wait{margin-top:22px;color:var(--gold);font-size:18px}
+.bomb{font-size:clamp(110px,16vw,200px);display:inline-block;animation:shake .25s infinite}
+.top3{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:20px}
+.pod{background:var(--card);border-radius:20px;padding:14px 22px;min-width:150px}
+.egrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:44px;margin-top:18px;max-width:900px;margin-inline:auto}
+.egrid span{animation:pulse 1.6s infinite}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-width:1150px;margin:14px auto 0}
+.gt{border-radius:14px;padding:6px 4px;background:#ffffff10;border:2px solid;display:flex;flex-direction:column;align-items:center;transition:.3s}
+.gt.A{border-color:var(--A)}.gt.B{border-color:var(--B)}
+.gt b{font-family:Fredoka;font-size:28px;line-height:1.05}
+.gt span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gt.hot{background:var(--gold);color:#1b1300;animation:pop .5s}.gt.shd{box-shadow:0 0 0 4px #7fd3ff;background:#7fd3ff33}
+.rz{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start;text-align:left}
+@media(max-width:700px){.rz{grid-template-columns:minmax(0,1fr)}}
+.log{display:flex;flex-direction:column;gap:8px}.log div{background:#ffffff12;border-radius:12px;padding:8px 12px;font-size:17px;animation:pop .35s}
+.pk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.pk span{padding:4px 10px;border-radius:99px;background:#ffffff14;font-size:14px}.pk span.ok{background:var(--gold);color:#1b1300}
+.ng{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ng button{min-height:42px;border-radius:10px;background:#ffffff2a;color:#fff;font-family:Fredoka;font-weight:700;font-size:17px;position:relative}
+.ng button.sel{background:var(--gold);color:#1b1300}.ng button:disabled{opacity:.25}.ng button i{position:absolute;top:-6px;right:-6px;background:#0a1430;color:#fff;border-radius:99px;font-size:11px;font-style:normal;width:18px;height:18px;line-height:18px}
+.pbtn:disabled{opacity:.4}
+@media(max-width:430px){.chips{display:none}}
+.board{grid-template-columns:repeat(var(--bc,6),minmax(0,1fr))!important}
+.gt{min-height:0;padding:6px 4px!important;gap:2px}.gt b{order:0!important;font-size:30px!important}.gt span{order:1!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-all;line-height:1.15;font-size:16px!important}
+@media(max-width:700px){.board{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}.gt b{font-size:22px!important}.gt span{font-size:13px!important}}
+#stage.scrl{overflow-y:auto;-webkit-overflow-scrolling:touch}#stage.scrl #scr{position:relative;left:0;top:0;transform:none!important;padding:14px 10px 24px}
+.endg .board{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}
+body.fsm .top,body.fsm #phoneWrap{display:none!important}body.fsm .wrap{grid-template-columns:minmax(0,1fr)!important;max-width:none;padding:8px}
+.hw{max-width:1100px;margin:14px auto 0}.hw .hi{font-size:110px;line-height:1}.hw h2{margin:6px 0 18px}.hen{font-size:clamp(22px,2.6vw,34px);line-height:1.45;margin:0;font-family:Fredoka,Jua,sans-serif;font-weight:500}.hko{font-size:clamp(17px,1.9vw,24px);color:var(--mute);margin:16px 0 0;line-height:1.5}.hen b,.hko b{color:var(--gold)}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:22px}.dots i{width:12px;height:12px;border-radius:50%;background:#ffffff33}.dots i.on{background:var(--gold);width:34px;border-radius:99px}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1100px;margin:18px auto 0}@media(max-width:700px){.cards2{grid-template-columns:minmax(0,1fr)}}
+.cd{background:var(--card);border:2px solid #ffffff22;border-radius:22px;padding:18px}.cd .ci{font-size:64px;line-height:1}.cd b{font-family:Fredoka;font-size:26px;color:var(--gold)}.cd p{font-size:20px;margin:8px 0}.cd small{font-size:16px;color:var(--mute)}
+
+.endg .board{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}.endg{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.bar em{transform:translateX(-60%) scaleX(-1)!important}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1200px;margin:22px auto 0}@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{position:relative;background:var(--card);border:2px solid #ffffff22;border-radius:24px;padding:26px 16px 18px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.st .sn{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1b1300;font-family:Fredoka;font-weight:700;font-size:20px;display:grid;place-items:center}
+.st .si{font-size:56px;line-height:1}.st b{font-family:Fredoka;font-size:22px;color:var(--gold)}.st p{margin:0;font-size:19px}.st small{font-size:14px;color:var(--mute)}
+
+.board{max-width:1400px}.gt span{font-size:18px!important;font-weight:400}.gt b{font-size:32px!important}
+.race{display:flex;flex-direction:column;gap:8px;max-width:1000px;margin:auto}.rl{display:grid;grid-template-columns:40px 150px minmax(0,1fr) 60px;gap:10px;align-items:center;text-align:left;font-size:20px}
+.rl .rk{font-family:Fredoka;font-weight:700;text-align:center}.rl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rl b{font-family:Fredoka;color:var(--gold)}
+.bar{position:relative;height:30px;background:#ffffff12;border-radius:99px;overflow:visible}.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#f6c44533,#f6c445);border-radius:99px;transition:width .15s}.bar em{position:absolute;top:-6px;font-style:normal;font-size:30px;transform:translateX(-60%);transition:left .15s}
+.mytrack{position:relative;height:70px;border-radius:16px;background:linear-gradient(180deg,#ffffff30,#ffffff10);overflow:hidden}.mytrack #mySled{position:absolute;top:8px;font-size:48px;transition:left .1s;transform:scaleX(-1)}
+.finl{position:absolute;right:10px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(0deg,#fff 0 10px,#000 10px 20px)}
+
+.endg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start;text-align:left;margin-top:14px}@media(max-width:760px){.endg{grid-template-columns:minmax(0,1fr)}}
+.lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.lb li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#ffffff10;border-radius:12px;padding:7px 12px;font-size:18px}
+.lb .rk{font-family:Fredoka;font-weight:700;text-align:center;font-size:20px}.lb .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb .gf{font-size:14px;opacity:.85}.lb b{font-family:Fredoka;color:var(--gold)}
+.lb li.m0{background:#f6c44533;font-size:21px}.lb li.m1{background:#ffffff22}.lb li.m2{background:#cd7f3233}
+
+.gt.free{border-color:#ffffff55;border-style:dashed;background:#ffffff08}.gt.free span{opacity:.75}
+.ng button.fr{background:#ffffff14;border:1px dashed #fff8}
+.gcnt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px 0}.gcnt label{font-size:17px}.gcnt input{font:inherit;font-size:16px;width:170px;padding:8px 12px;border-radius:12px;border:0;background:#fff;color:#0a1430}.gcnt .sub{width:100%;text-align:center;font-size:14px}
+
+.gt{flex-direction:column}.gt span{order:0;font-size:14px}.gt b{order:1}
+.iw{display:flex;gap:12px;justify-content:center;margin:14px auto}.ic{width:96px;height:96px;border-radius:22px;display:grid;place-items:center;font-size:44px;line-height:1;box-shadow:0 6px 0 #0005}.ic small{font-size:13px;font-family:Fredoka;font-weight:700;color:#fff}
+.iw.spin .ic{animation:flick .5s infinite}.iw.spin .ic:nth-child(2){animation-delay:.12s}.iw.spin .ic:nth-child(3){animation-delay:.25s}.iw.spin .ic:nth-child(4){animation-delay:.37s}
+@keyframes flick{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.15) translateY(-8px);filter:brightness(1.5)}}
+.ilist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.ilist span{padding:6px 12px;border-radius:99px;background:#ffffff14;font-size:16px}.ilist span.ok{background:var(--gold);color:#1b1300}
+.phd{display:flex;justify-content:space-between;gap:6px;background:#0005;border-radius:14px;padding:8px 12px;font-size:14px}.phd b{font-size:17px}
+.pbt{background:#ffffff26;color:#fff;font-size:14px;min-height:36px;padding:4px 10px}
+.mb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:left}.mb span{background:#0004;border-radius:10px;padding:6px 10px;font-size:14px;display:flex;justify-content:space-between}.mb span.me{background:var(--gold);color:#1b1300}
+.ng{grid-template-columns:repeat(4,minmax(0,1fr))!important}.ng button{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:6px 2px}.ng button small{font-family:Jua,sans-serif;font-weight:400;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ph .opt.chk{outline:4px solid #fff;transform:scale(1.03)}#ph .opt.dimo{opacity:.3}#ph .opt:disabled{cursor:default}
+.tap{transition:transform .06s}.tap.hit{animation:hit .18s}@keyframes hit{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.plus{position:absolute;top:45%;font-family:Fredoka;font-weight:700;font-size:34px;color:#fff;text-shadow:0 2px 6px #0008;pointer-events:none;animation:up .6s forwards}@keyframes up{to{transform:translateY(-90px);opacity:0}}
+#myT.bump{animation:bump .15s}@keyframes bump{50%{transform:scale(1.3)}}
+.pspin{display:flex;justify-content:center;gap:8px;font-size:48px}.pspin span{animation:flick .45s infinite}.pspin span:nth-child(2){animation-delay:.11s}.pspin span:nth-child(3){animation-delay:.22s}.pspin span:nth-child(4){animation-delay:.33s}
+
+
+</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ===== 라운드 설정 (여기서 문제·순서를 바꿔요) ===== */
+const ROUNDS=[
+ {type:'quiz',q:'Jesus was born in Bethlehem.',k:'예수님은 베들레헴에서 태어나셨다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:0,ref:'Luke 2:4-7'},
+ {type:'quiz',q:'Who first told the shepherds that Jesus was born?',k:'목자들에게 예수님의 탄생을 처음 알린 것은?',opts:['An angel','Wise men','King Herod','The innkeeper'],okr:['천사','동방박사','헤롯 왕','여관 주인'],a:0,ref:'Luke 2:8-11'},
+ {type:'quiz',q:'Mary and Joseph traveled from Nazareth to Bethlehem.',k:'마리아와 요셉은 나사렛에서 베들레헴으로 갔다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:0,ref:'Luke 2:4'},
+ {type:'tap',title:'SLEIGH RACE',kr:'썰매 레이스 · 10초 연타!'},
+ {type:'quiz',q:'Where did Mary lay baby Jesus?',k:'마리아는 아기 예수님을 어디에 누였나요?',opts:['A crib','A manger','A basket','A boat'],okr:['아기 침대','구유','바구니','배'],a:1,ref:'Luke 2:7'},
+ {type:'quiz',q:'What does the name "Immanuel" mean?',k:'"임마누엘"의 뜻은?',opts:['God with us','King of kings','Prince of Peace','Light of the world'],okr:['하나님이 우리와 함께','왕의 왕','평강의 왕','세상의 빛'],a:0,ref:'Matthew 1:23'},
+ {type:'bomb',title:'CURSED GIFT',kr:'저주받은 선물 💣'},
+ {type:'quiz',q:'The wise men followed a star to find Jesus.',k:'동방박사들은 별을 따라 예수님을 찾아왔다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:0,ref:'Matthew 2:2, 9'},
+ {type:'quiz',q:'Which gift did the wise men NOT bring?',k:'동방박사들이 가져오지 않은 선물은?',opts:['Gold','Frankincense','Silver','Myrrh'],okr:['황금','유향','은','몰약'],a:2,ref:'Matthew 2:11'},
+ {type:'tap',title:'SLEIGH RACE II',kr:'썰매 레이스 2 · 마지막 연타!'},
+ {type:'quiz',q:'The Bible says there were exactly three wise men.',k:'성경은 동방박사가 정확히 세 명이었다고 말한다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:1,ref:'Matthew 2:1-11 · 선물이 세 가지일 뿐 인원 수는 기록되지 않았어요'},
+ {type:'quiz',q:'Which king wanted to harm baby Jesus?',k:'아기 예수님을 해치려 한 왕은?',opts:['Herod','Pharaoh','Saul','Nebuchadnezzar'],okr:['헤롯','바로','사울','느부갓네살'],a:0,ref:'Matthew 2:13'},
+ {type:'quiz',q:'The angels sang, "Glory to God in the ___!"',k:'천사들의 찬양: "지극히 높은 곳에서는 하나님께 ___"',opts:['highest','heavens','temple','morning'],okr:['영광','하늘','성전','아침'],a:0,ref:'Luke 2:14'},
+ {type:'quiz',q:'Who was engaged to Mary?',k:'마리아와 약혼한 사람은?',opts:['Zechariah','Joseph','Simeon','John'],okr:['사가랴','요셉','시므온','요한'],a:1,ref:'Matthew 1:18'},
+ {type:'quiz',rudolph:true,q:'Which prophet wrote, "For unto us a child is born"?',k:'"한 아기가 우리에게 났고"라고 기록한 선지자는?',opts:['Isaiah','Jeremiah','Daniel','Jonah'],okr:['이사야','예레미야','다니엘','요나'],a:0,ref:'Isaiah 9:6'}
+];
+/* 아이템: 당첨 확률(w)을 바꾸면 밸런스가 바뀌어요 */
+const ITEMS=[
+ {id:'steal',ic:'🎯',t:'STEAL',ko:'스틸',en:'Tap any gift you want and take it!',kr:'원하는 사람의 선물을 눌러 가져올 수 있어요!',c:'#e5383b',w:50},
+ {id:'shield',ic:'🛡️',t:'SHIELD',ko:'쉴드',en:'Nobody can take your gift this round.',kr:'이번 라운드 동안 아무도 내 선물을 못 가져가요.',c:'#2f6fe0',w:25},
+ {id:'star',ic:'⭐',t:'+100',ko:'보너스',en:'You get 100 bonus points!',kr:'보너스 100점을 바로 받아요!',c:'#e8a313',w:15,auto:true},
+ {id:'miss',ic:'😅',t:'MISS',ko:'꽝',en:'Better luck next time!',kr:'아쉽지만 꽝! 다음 기회에~',c:'#6b7a99',w:10,auto:true}
+];
+const BOTS='Grace Daniel Hannah Joshua Esther Samuel Ruth David Sarah Caleb Lydia Noah Miriam Elijah Naomi Isaac Rebecca Joel Abigail Peter Martha John Leah Paul Anna Timothy Joy Mark Faith Luke'.split(' ');
+const QSEC=10,ISEC=25,PSEC=15,BSEC=10,MAXP=50;
+
+/* ===== 진행 순서 ===== */
+const FLOW=[{s:'lobby'},{s:'howto',k:0},{s:'howto',k:1},{s:'howto',k:2},{s:'howto',k:3},{s:'deal'},{s:'roles'}];
+const HOWTO=[
+ {ic:'🎁',t:'Your Gift Number',en:'When the game starts, you get a gift number <b>automatically</b>. The real gifts stay on the table until the very end — only the <b>numbers</b> move around during the game. Check your number on your phone!',ko:'게임이 시작되면 내 선물 번호가 <b>자동으로</b> 정해져요. 실제 선물은 끝까지 앞에 그대로 두고, 게임 중에는 <b>번호만</b> 바뀌어요. 내 번호는 휴대폰에서 확인하세요!'},
+ {ic:'❓',t:'Answer & Race',en:'Answer each quiz on your phone within <b>10 seconds</b>. A correct answer gives you <b>+100 points</b>. In the <b>Sleigh Race</b>, tap the big button as fast as you can — the more you tap, the farther your sleigh goes!',ko:'휴대폰으로 퀴즈를 <b>10초 안에</b> 풀어요. 정답이면 <b>+100점</b>! <b>썰매 레이스</b>에서는 큰 버튼을 최대한 빨리 연타하세요. 많이 누를수록 내 썰매가 앞으로 달려가요!'},
+ {ic:'🎰',t:'Item Roulette',en:'The <b>7 fastest</b> players spin the Item Roulette.<br>🎯 <b>STEAL</b> — tap the gift you want and take it.<br>🛡️ <b>SHIELD</b> — keep your own gift safe this round.<br>You can choose to use it or not. <b>If you don\'t tap within the time limit, the item disappears</b> and you can\'t take or keep a gift.',ko:'가장 빨랐던 <b>7명</b>은 아이템 룰렛을 돌려요.<br>🎯 <b>STEAL</b> 원하는 선물을 눌러 가져오기 · 🛡️ <b>SHIELD</b> 이번 라운드 내 선물 지키기<br>아이템은 쓰지 않아도 돼요. 단, <b>제한 시간 안에 누르지 않으면 아이템이 사라져</b> 선물을 가져오거나 지킬 수 없어요.'},
+ {ic:'🏁',t:'Take Your Gift',en:'When the game is over, find <b>your final gift number</b>, take that gift from the table and <b>open it</b>! The Top 15 scores will be shown on the big screen.',ko:'게임이 끝나면 <b>내 최종 선물 번호</b>의 선물을 앞에서 가져가 <b>열어 보세요</b>! 큰 화면에 1~15위 점수도 공개돼요.'}
+];
+ROUNDS.forEach((r,i)=>{FLOW.push({s:'intro',r:i});
+ if(r.type==='quiz')FLOW.push({s:'quiz',r:i},{s:'reveal',r:i},{s:'items',r:i},{s:'resolve',r:i});
+ if(r.type==='tap')FLOW.push({s:'tap',r:i},{s:'tapres',r:i},{s:'items',r:i},{s:'resolve',r:i});
+ if(r.type==='bomb')FLOW.push({s:'bomb',r:i});});
+FLOW.push({s:'fintro'},{s:'pick',fin:true},{s:'resolve',fin:true},{s:'ending'});
+
+const S={gCount:0,free:[],i:0,players:[],me:null,gift:{},wins:{A:0,B:0},last:null,ans:{},taps:{},bp:0,bh:null,lock:false,snd:true,elig:[],item:{},use:{},sel:[],gMode:false,log:[],hl:{},note:{},fin:null,pb:false};
+let T=[];const later=(f,ms)=>T.push(setTimeout(f,ms)),every=(f,ms)=>T.push(setInterval(f,ms));
+const clearT=()=>{T.forEach(t=>{clearTimeout(t);clearInterval(t)});T=[];stopMusic()};
+const cur=()=>FLOW[S.i], R=()=>ROUNDS[cur().r];
+const team=t=>S.players.filter(p=>p.team===t);
+const me=()=>S.players.find(p=>p.id===S.me);
+const byId=id=>S.players.find(p=>p.id===id);
+const holder=n=>S.players.find(p=>S.gift[p.id]===n);
+const GN=()=>Math.max(N(),S.gCount||0);
+const allNums=()=>[...S.players.map(p=>S.gift[p.id]),...S.free].filter(Boolean);
+const N=()=>S.players.length;
+const rankOf=id=>[...S.players].sort((a,b)=>b.pts-a.pts).findIndex(p=>p.id===id)+1;
+/* 밸런스: 한 라운드 아이템은 인원의 약 17%(30명→5명), 비밀 카드 약 15%, FINAL은 상위 1/3 */
+const CAP=()=>Math.max(1,Math.min(7,N())),FINCAP=()=>Math.max(3,Math.ceil(N()/3)),GR=()=>Math.max(1,Math.floor(N()/15)),SA=()=>Math.max(1,Math.floor(N()/10));
+const drawItem=()=>{let x=Math.random()*ITEMS.reduce((s,i)=>s+i.w,0);for(const it of ITEMS){if((x-=it.w)<0)return it}return ITEMS[0]};
+
+/* ===== 소리 (WebAudio로 직접 연주) ===== */
+let AC=null;
+const ac=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function tone(f,d,type='sine',v=.12,w=0){const a=ac();if(!a||!S.snd)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+w;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.3,w=0,lp=900){const a=ac();if(!a||!S.snd)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter(),t=a.currentTime+w;f.type='lowpass';f.frequency.value=lp;s.buffer=b;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t)}
+const SFX={
+ tick:()=>tone(1300,.05,'square',.05),
+ pop:()=>tone(660,.12,'triangle',.12),
+ ding:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.14,i*.08)),
+ buzz:()=>tone(110,.45,'sawtooth',.12),
+ fan:()=>[392,523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.3,'square',.07,i*.12)),
+ roll:()=>{for(let i=0;i<34;i++)noise(.06,.12,i*.11,2500)},
+ boom:()=>{noise(1.2,.7,0,400);tone(60,.8,'sine',.4)},
+ whoosh:()=>noise(.5,.15,0,1800)
+};
+const JB=[[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,4],[698,1],[698,1],[698,1.5],[698,.5],[698,1],[659,1],[659,1],[659,.5],[659,.5],[659,1],[587,1],[587,1],[659,1],[587,2],[784,2]];
+let mus=null;
+function music(){stopMusic();if(!S.snd)return;let i=0;const step=()=>{const[n,b]=JB[i%JB.length];tone(n,b*.2,'triangle',.06);tone(n/2,b*.2,'sine',.03);i++;mus=setTimeout(step,b*190)};step()}
+function stopMusic(){clearTimeout(mus);mus=null}
+
+/* ===== 효과: 눈, 컨페티 ===== */
+const sn=$('snow'),sx=sn.getContext('2d'),flakes=[];
+function sizeSnow(){sn.width=innerWidth;sn.height=innerHeight}sizeSnow();addEventListener('resize',sizeSnow);
+for(let i=0;i<90;i++)flakes.push({x:Math.random(),y:Math.random(),r:rnd(1,3.2),s:rnd(.0005,.0018)});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function snow(){sx.clearRect(0,0,sn.width,sn.height);sx.fillStyle='#ffffffaa';flakes.forEach(f=>{if(!still){f.y+=f.s;f.x+=Math.sin(f.y*20)*.0004;if(f.y>1)f.y=0}sx.beginPath();sx.arc(f.x*sn.width,f.y*sn.height,f.r,0,7);sx.fill()});if(!still)requestAnimationFrame(snow)}snow();
+const cf=$('conf'),cx=cf.getContext('2d');let parts=[];
+function confetti(){if(still)return;const r=cf.getBoundingClientRect();cf.width=r.width;cf.height=r.height;for(let i=0;i<180;i++)parts.push({x:cf.width/2,y:cf.height*.35,vx:rnd(-9,9),vy:rnd(-14,-3),c:pick(['#e5383b','#1fa463','#f6c445','#fff','#2f6fe0']),r:rnd(0,6),l:rnd(90,160)});if(parts.length<=180)drawConf()}
+function drawConf(){cx.clearRect(0,0,cf.width,cf.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.r+=.2;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-5,-3,10,6);cx.restore()});parts=parts.filter(p=>p.l>0);if(parts.length)requestAnimationFrame(drawConf);else cx.clearRect(0,0,cf.width,cf.height)}
+
+
+
+
+
+/* ===== 참가자 ===== */
+function join(name,isMe){if(!name||S.players.length>=MAXP)return;const n=S.players.length,p={id:'p'+n,no:n+1,name:name.slice(0,12),team:n%2===0?'A':'B',pts:0,role:null,used:false};S.players.push(p);if(isMe)S.me=p.id;SFX.pop();save();if(cur().s==='lobby')draw()}
+function addBots(){let k=0;const need=Math.max(0,30-S.players.length);const names=shuffle(BOTS);every(()=>{if(k>=need||cur().s!=='lobby')return;join(names[k%names.length],false);k++},90)}
+function deal(){const nums=shuffle(Array.from({length:GN()},(_,i)=>i+1));S.players.forEach((p,i)=>S.gift[p.id]=nums[i]);S.free=nums.slice(N()).sort((a,b)=>a-b)}
+
+/* ===== 선물 교환 엔진 =====
+   · 1:1 맞교환: 가져온 사람은 그 선물을, 뺏긴 사람은 가져온 사람의 선물을 받아요 → 항상 1인 1선물
+   · 여러 명이 같은 선물을 노리면 순서가 빠른 사람이 가져가고, 다음 사람은 2·3순위 선물로 넘어가요
+   · 이번 라운드에 이미 움직인 선물(🔒)과 쉴드 선물(🛡️)은 못 가져가요
+   · 🎅 SANTA 카드를 가진 사람의 선물을 노리면 1번 자동으로 막혀요 */
+function swapGift(a,b,na,nb){const t=S.gift[a];S.gift[a]=S.gift[b];S.gift[b]=t;if(na)S.note[a]=na;if(nb)S.note[b]=nb}
+function tryTake(p,n,locked,shield){const own=S.gift[p.id];if(n===own)return{ok:false,why:'내 선물'};
+ if(locked.has(n))return{ok:false,why:`#${n} 이미 이동 🔒`};
+ const v=holder(n);if(!v){const fi=S.free.indexOf(n);if(fi<0)return{ok:false,why:'없음'};S.free.splice(fi,1);S.free.push(own);S.free.sort((a,b)=>a-b);S.gift[p.id]=n;S.note[p.id]=`🎉 #${own} → #${n}<br>🆓 남은 선물을 가져왔어요!`;locked.add(n);locked.add(own);S.hl[p.id]='hot';return{ok:true,v:{name:'🆓 남은 선물',id:null},own,free:true}}if(shield.has(n))return{ok:false,why:`#${n} 쉴드 🛡️`};
+ if(v.role==='santa'&&!v.used){v.used=true;locked.add(n);S.note[v.id]=`🎅 SANTA 카드 발동!<br>${esc(p.name)}님의 공격을 막았어요`;return{ok:false,why:`🎅 ${esc(v.name)} SANTA로 막음`}}
+ swapGift(p.id,v.id,`🎉 #${own} → #${n}<br>${esc(v.name)}님의 선물을 가져왔어요!`,`😱 #${n} → #${own}<br>${esc(p.name)}님이 내 선물을 가져갔어요`);
+ locked.add(n);locked.add(own);S.hl[p.id]='hot';S.hl[v.id]='hot';return{ok:true,v,own}}
+
+/* ===== 화면 그리기 ===== */
+const scr=$('scr');
+function fit(){const st=$('stage');const sc=innerWidth<700&&!!scr.querySelector('.board');st.classList.toggle('scrl',sc);if(sc){scr.style.transform='none';scr.style.width='100%'}else{const W=st.clientWidth-(innerWidth<600?28:56),H=st.clientHeight-(innerWidth<600?28:48);scr.style.width=W+'px';scr.style.transform='translate(-50%,-50%)';const k=Math.min(1,H/scr.scrollHeight,W/scr.scrollWidth);scr.style.transform=`translate(-50%,-50%) scale(${k})`}
+ const pn=$('phone');if(pn.clientHeight){ph.style.transform='none';ph.style.width='100%';ph.style.left='0';const q=Math.min(1,pn.clientHeight/ph.scrollHeight);ph.style.transform=`scale(${q})`;ph.style.width=(100/q)+'%';ph.style.left=((1-1/q)*50)+'%'}}
+const label=c=>c.r!=null?`ROUND ${c.r+1} / ${ROUNDS.length}`:({lobby:'입장 대기',howto:'HOW TO PLAY',deal:'선물 배정',roles:'비밀 카드',fintro:'FINAL',pick:'FINAL',resolve:'FINAL',ending:'MERRY CHRISTMAS'}[c.s]);
+function head(){$('rnd').textContent=label(cur());$('sA').textContent=`TEAM A · ${S.wins.A}승`;$('sB').textContent=`TEAM B · ${S.wins.B}승`}
+function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';phone();fit();$('bNext').disabled=c.s==='ending';$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
+const QRM=(()=>{const n=25,m=[];const fin=(x,y)=>{for(const[a,b]of[[0,0],[n-7,0],[0,n-7]]){const u=x-a,v=y-b;if(u>=0&&u<7&&v>=0&&v<7)return(u===0||u===6||v===0||v===6||(u>1&&u<5&&v>1&&v<5))?1:0;if(u>=-1&&u<8&&v>=-1&&v<8)return 0}return-1};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=fin(x,y);if(f===1||(f===-1&&Math.random()<.48))m.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}return`<svg viewBox="0 0 ${n} ${n}" fill="#0a1430" shape-rendering="crispEdges" aria-hidden="true">${m.join('')}</svg>`})();
+/* 선물 번호표: 사람 자리는 고정, 번호만 바뀌어요 */
+const board=()=>{const cells=[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],p})),...S.free.map(n=>({n}))].sort((a,b)=>a.n-b.n);return `<div class="board" id="board" style="--bc:${Math.max(4,Math.min(10,Math.ceil(cells.length/4)))}">${cells.map(({n,p})=>p?`<div class="gt ${p.team} ${S.hl[p.id]||''}"><b>#${n}</b><span>${esc(p.name)}</span></div>`:`<div class="gt free"><b>#${n}</b><span>🆓 남음</span></div>`).join('')||'<p class="sub">(참가자 없음 · 테스트 모드)</p>'}</div>`};
+const rope=()=>`<div class="rope"><span class="ea">A</span><div class="ln"></div><div class="ctr"></div><div class="mk" id="mk"></div><span class="eb">B</span></div>`;
+const banner=L=>`<h2 class="big pop" style="margin-top:14px">${L.win?`<span class="t${L.win}">TEAM ${L.win} WINS!</span>`:'DRAW!'}</h2>`;
+const mvp=(L,t)=>L.mvp?`<p class="mid" style="margin-top:8px">👑 <span class="gold">${esc(L.mvp.name)}</span> <span class="sub">${t}</span></p>`:'';
+const itemWheel=()=>`<div class="iw" id="iw">${ITEMS.map(it=>`<div class="ic" style="background:${it.c}">${it.ic}<small>${it.t}</small></div>`).join('')}</div>`;
+
+const V={
+ lobby:()=>`<div class="lobby"><div>
+   <h1 class="big pop">GIFT<br><span class="gold">CLASH</span> 🎁</h1>
+   <p class="mid" style="margin:10px 0 0">Christmas 선물 쟁탈전</p>
+   <div class="qr">${QRM}</div>
+   <p class="demo" style="text-align:center">QR 코드 자리 · GitHub Pages 배포 후 실제 접속 주소로 바뀌어요</p></div>
+  <div><div class="vs"><div class="cnt A">${team('A').length}<small>TEAM A</small></div><div class="mid gold">VS</div><div class="cnt B">${team('B').length}<small>TEAM B</small></div></div>
+   <p class="sub" style="text-align:center">접속 순서대로 A → B → A → B … 자동 배정 · 항상 1:1<br>선물에 <b class="gold">1번 ~ ${Math.max(GN(),1)}번</b> 번호를 붙여 앞에 놓아 주세요</p>
+   <div class="gcnt"><label for="gCnt">🎁 준비된 선물 개수</label><input id="gCnt" type="number" min="0" max="50" inputmode="numeric" value="${S.gCount||''}" placeholder="자동 = 인원 수 (${N()})"><span class="sub">인원보다 많으면 남는 선물(🆓)도 가져올 수 있어요</span></div>
+   <div class="plist">${S.players.map(p=>`<span class="pc ${p.team}">${esc(p.name)}</span>`).join('')||'<span class="sub">아직 아무도 없어요</span>'}</div>
+   <div style="text-align:center"><button class="sbtn" type="button" id="bBots">🤖 데모: 30명 채우기</button></div>
+   <p class="demo" style="text-align:center">데모 모드 · 휴대폰 미리보기에서 직접 입장해 보세요 · 아무도 없어도 [게임 시작 ▶]으로 테스트할 수 있어요</p></div></div>`,
+ howto:c=>{const H=HOWTO[c.k];return `<p class="mid gold">HOW TO PLAY · ${c.k+1} / 4</p><div class="hw pop"><div class="hi">${H.ic}</div><h2 class="big">${H.t}</h2>
+   <p class="hen">${H.en}</p><p class="hko">${H.ko}</p></div><div class="dots">${HOWTO.map((_,i)=>`<i class="${i===c.k?'on':''}"></i>`).join('')}</div>`},
+ deal:()=>`<h2 class="big pop">🎁 GIFT BOARD</h2><p class="mid" style="margin-top:10px">선물 <b class="gold">1~${GN()}번</b> 중 ${N()}개가 무작위로 배정됐어요!${S.free.length?` <span class="gold">🆓 남은 선물 ${S.free.length}개</span>는 찬스 때 누구나 가져올 수 있어요`:''}</p>
+   <p class="sub">실제 선물은 끝날 때까지 앞에 그대로 두고, 이 <b>번호</b>를 뺏고 지키는 게임이에요 · 마지막에 남은 번호의 선물을 가져가요</p>${board()}`,
+ roles:()=>`<div class="pop"><div style="font-size:80px">🤫</div><h2 class="big">SECRET CARDS</h2>
+   <p class="mid" style="margin-top:10px"><span class="gold">${GR()+SA()}</span> players secretly got a special card! <span class="sub">비밀 카드가 ${GR()+SA()}명에게 몰래 전달됐어요</span></p>
+   <div class="cards2"><div class="cd"><div class="ci">😈</div><b>GRINCH ×${GR()}</b><p>Use it <b>anytime</b>: tap the <b>GRINCH</b> button on your phone, choose a gift — it's yours instantly! (once)</p><small>언제든 사용: 휴대폰의 GRINCH 버튼 → 원하는 선물 선택 → 바로 가져와요 (1번)</small></div>
+   <div class="cd"><div class="ci">🎅</div><b>SANTA ×${SA()}</b><p>Works <b>automatically</b>: the first time someone tries to take your gift, SANTA blocks it! (once)</p><small>자동 발동: 누가 내 선물을 처음 가져가려 할 때 1번 막아줘요</small></div></div>
+   <p class="sub" style="margin-top:14px">Check your phone secretly! 휴대폰을 몰래 확인하세요 🤫</p></div>`,
+ intro:c=>{const r=ROUNDS[c.r],t={quiz:r.rudolph?'🦌 RUDOLPH RESCUE':'❓ QUIZ BATTLE',tap:'🛷 '+r.title,bomb:'💣 '+r.title}[r.type],
+   d={quiz:(r.rudolph?'지고 있는 팀은 정답 수가 <b class="gold">2배</b>! · ':'')+`정답 <b class="gold">+100점</b> · 빨리 맞힌 <b class="gold">${CAP()}명</b>은 아이템 룰렛!`,tap:`개인전! 상위 절반 <b class="gold">+100점</b> · TOP <b class="gold">${CAP()}명</b>은 아이템 룰렛!`,bomb:'폭탄을 받은 사람은 <b class="gold">원하는 사람의 선물</b>과 강제로 바꿔요! (3번)'}[r.type];
+   return `<div class="pop"><p class="mid gold">ROUND ${c.r+1} / ${ROUNDS.length}</p><h2 class="big" style="margin:10px 0">${t}</h2><p class="mid">${d}</p></div>`},
+ quiz:c=>{const r=ROUNDS[c.r];return `<div class="ring" id="ring">${QSEC}</div>
+   <h2 class="mid" style="font-size:clamp(26px,3.8vw,50px)">${esc(r.q)}</h2><p class="sub" style="margin-top:8px">${esc(r.k)}</p>
+   <div class="opts">${r.opts.map((o,i)=>`<div class="o c${i}" id="o${i}"><span>${['★','●','▲','■'][i]}</span><span>${esc(o)}<small>${esc(r.okr[i])}</small></span></div>`).join('')}</div>
+   ${rope()}<p class="sub" id="live" style="margin-top:6px"></p>`},
+ reveal:c=>{const r=ROUNDS[c.r],L=S.last;return `<div class="opts" style="margin-top:0">${r.opts.map((o,i)=>`<div class="o c${i} ${i===r.a?'win':'dim'}"><span>${['★','●','▲','■'][i]}</span><span>${esc(o)}<small>${esc(r.okr[i])}</small></span></div>`).join('')}</div>
+   <p class="sub" style="margin-top:10px">📖 ${esc(r.ref)}</p><p class="mid" style="margin-top:10px">✅ 정답 <b class="gold">${L.nOk}</b> · ❌ 오답 <b>${L.nNo}</b> · ⏳ 무응답 <b>${L.nNa}</b></p>
+   <div class="vs" style="margin-top:18px"><div class="cnt A">${L.ca}${L.x==='A'?'×2':''}<small>정답 TEAM A</small></div><div class="mid gold">VS</div><div class="cnt B">${L.cb}${L.x==='B'?'×2':''}<small>정답 TEAM B</small></div></div>
+   ${banner(L)}${mvp(L,'⚡ 가장 빨리 맞힌 사람')}`},
+ tap:c=>{const r=ROUNDS[c.r];return `<h2 class="mid">🛷 ${esc(r.title)}</h2><p class="sub">${esc(r.kr)} · 개인전! 각자 휴대폰에서 연타하면 내 썰매가 달려요</p><div class="ring" id="ring" style="margin-top:12px">3</div><h3 class="mid gold" style="margin:8px 0">🏁 LIVE TOP 8</h3><div class="race" id="race"></div>`},
+ tapres:()=>{const L=S.last,top=L.W.slice(0,10);return `<h2 class="big pop">FINISH! 🏁</h2><p class="mid" style="margin-top:8px">상위 <b class="gold">${Math.ceil(N()/2)}명 +100점</b> · TOP <b class="gold">${CAP()}명</b>은 아이템 룰렛!</p><ol class="lb" style="max-width:720px;margin:14px auto 0">${top.map((p,i)=>`<li class="${i<3?'m'+i:''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm t${p.team}">${esc(p.name)}</span><span class="gf">🛷</span><b>${S.taps[p.id]||0} taps</b></li>`).join('')||'<li>참가자 없음</li>'}</ol>`},
+ items:()=>`<h2 class="mid">🎰 ITEM ROULETTE</h2><p class="sub">빠른 순서 <b class="gold">${S.elig.length}명</b>이 아이템을 뽑았어요 · 휴대폰에서 <b>[사용하기]</b> 또는 <b>[버리기]</b> · 안 고르면 소멸<br>🎯 STEAL은 <b class="gold">먼저 확정한 사람부터</b> 처리 · 원하는 선물이 이미 옮겨졌으면 2순위 → 3순위 선물로</p>
+   <div class="ring" id="ring" style="margin-top:10px">${ISEC}</div>${itemWheel()}
+   <div class="ilist" id="ilist">${ilist()}</div>
+   <div class="rules">${ITEMS.map(it=>`<span>${it.ic} <b>${it.t}</b> ${it.kr}</span>`).join('')}</div>`,
+ pick:()=>`<h2 class="mid">🏁 FINAL STEAL</h2><p class="sub" style="margin-top:6px">점수 높은 순서 <b class="gold">${S.elig.length}명</b> · 휴대폰에서 <b>갖고 싶은 선물 최대 3개</b>를 누르세요 · <b class="gold">먼저 확정한 사람부터</b> 1→2→3순위로 처리 · ${PSEC}초</p>
+   <div class="ring" id="ring" style="margin-top:10px">${PSEC}</div><div class="ilist" id="ilist">${ilist()}</div>${board()}`,
+ resolve:c=>`<h2 class="mid">${c.fin?'🏁 FINAL RESULT':'🔁 GIFT EXCHANGE'}</h2><div class="rz" style="margin-top:12px"><div>${board()}</div><div class="log" id="log">${S.log.map(l=>`<div>${l}</div>`).join('')}</div></div><p class="wait pulse" id="rwait" style="visibility:hidden">정리 완료 · 리더가 [다음 ▶]을 눌러요</p>`,
+ bomb:()=>{const h=byId(S.bh);return `<p class="mid gold">BOMB ${S.bp} / 3</p><div class="bomb" id="bomb">💣</div>
+   <h2 class="big" id="bt">${h?`<span class="t${h.team}">${esc(h.name)}</span> <span class="sub">🎁 #${S.gift[h.id]}</span>`:'<span class="sub">(테스트 · 참가자 없음)</span>'}</h2>
+   <p class="mid" id="bd">${BSEC}초 안에 휴대폰에서 바꿀 사람의 선물을 누르세요! 안 고르면 무작위!</p><div class="ring" id="ring" style="margin-top:10px">${BSEC}</div>${board()}`},
+ fintro:()=>{const top=[...S.players].sort((a,b)=>b.pts-a.pts).slice(0,5);return `<p class="mid gold">FINAL</p><h2 class="big pop">FINAL STEAL</h2>
+   <p class="mid" style="margin-top:12px">점수 <b class="gold">상위 ${FINCAP()}명</b>에게 마지막 STEAL 기회! 1등부터 순서대로 처리해요</p>
+   <div class="top3">${top.map((p,i)=>`<div class="pod"><div class="sub">${i+1}위</div><div class="mid t${p.team}">${esc(p.name)}</div><div class="sub">${p.pts}점 · 🎁 #${S.gift[p.id]}</div></div>`).join('')}</div>`},
+ ending:()=>{const all=[...S.players].sort((a,b)=>b.pts-a.pts),top=all.slice(0,15),w=S.wins.A===S.wins.B?'무승부!':S.wins.A>S.wins.B?'<span class="tA">TEAM A 승리!</span>':'<span class="tB">TEAM B 승리!</span>';
+   return `<h2 class="big pop" style="font-size:clamp(34px,4.6vw,60px)">MERRY <span class="gold">CHRISTMAS</span> 🎄</h2><p class="mid" style="margin-top:6px">🎁 내 이름 옆 번호의 선물을 가져가 다 같이 열어요! <span class="sub">${w} (${S.wins.A}:${S.wins.B})</span></p>
+   <div class="endg"><div><h3 class="mid gold" style="margin-bottom:8px">🏆 TOP ${top.length}</h3><ol class="lb">${top.map((p,i)=>`<li class="${i<3?'m'+i:''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm t${p.team}">${esc(p.name)}</span><span class="gf">🎁 #${S.gift[p.id]}</span><b>${p.pts}점</b></li>`).join('')||'<li>참가자 없음</li>'}</ol></div>
+   <div><h3 class="mid gold" style="margin-bottom:8px">🎁 최종 선물 번호표</h3>${board()}</div></div>
+   <p class="sub" style="margin-top:12px;font-style:italic">"Thanks be unto God for his unspeakable gift." — 2 Corinthians 9:15 (KJV)</p>
+   <button class="sbtn" type="button" id="bAgain">✕ 닫기 · 처음 화면으로</button>`}
+};
+function ilist(){return S.elig.map((id,i)=>{const p=byId(id),it=S.item[id],u=S.use[id];
+ const st=cur().s==='pick'?(u?'✔ 선택 완료':'고르는 중…'):!it||!S.revealed?'🎰 …':it.auto?'자동 적용':u?(u.use?'✔ 사용':'✖ 버림'):'고르는 중…';
+ return `<span class="${u||(it&&it.auto&&S.revealed)?'ok':''}">${i+1}. ${esc(p.name)} ${it&&S.revealed?`${it.ic} ${it.t}`:''} · ${st}</span>`}).join('')||'<span>대상 없음</span>'}
+
+/* ===== 단계 시작 ===== */
+function enter(){const c=cur();S.lock=false;S.gMode=false;S.fin=null;S.pb=false;if(c.s!=='resolve')S.hl={};draw();
+ if(c.s==='lobby'){music();return}
+ if(c.s==='deal'){deal();SFX.fan();draw();confetti();return}
+ if(c.s==='roles'){SFX.whoosh();const pool=shuffle(S.players.filter(p=>p.id!==S.me));const m=me();if(m)m.role='grinch';else if(pool[0])pool.shift().role='grinch';pool.slice(0,GR()-1).forEach(p=>p.role='grinch');pool.slice(Math.max(0,GR()-1),Math.max(0,GR()-1)+SA()).forEach(p=>p.role='santa');S.players.forEach(p=>p.used=false);phone();return}
+ if(c.s==='intro'||c.s==='fintro'||c.s==='howto'){SFX.fan();return}
+ if(c.s==='quiz')return runQuiz();
+ if(c.s==='reveal'){(S.last.win?SFX.fan:SFX.buzz)();if(S.last.win)confetti();return}
+ if(c.s==='tap')return runTap();
+ if(c.s==='tapres'){SFX.fan();if(S.last.win)confetti();return}
+ if(c.s==='items')return runItems();
+ if(c.s==='pick')return runPick();
+ if(c.s==='resolve')return runResolve();
+ if(c.s==='bomb'){S.bp=0;return nextBomb()}
+ if(c.s==='ending'){SFX.fan();confetti();later(confetti,1200);$('bAgain').onclick=()=>{clearT();S.i=0;S.wins={A:0,B:0};S.gift={};S.free=[];S.players.forEach(p=>{p.pts=0;p.role=null});enter()}}
+}
+/* 리더의 [다음 ▶]/Space/→ 는 언제나 강제로 넘어가요: 진행 중인 단계는 즉시 마무리 */
+function next(){const c=cur();if(c.s==='ending')return;
+ const f=S.fin;S.fin=null;clearT();if(f&&f()==='stay')return;
+ if(c.s==='bomb'&&S.bp<3)return nextBomb();
+ go()}
+function go(){clearT();S.fin=null;S.i++;enter()}
+
+function countdown(sec,onEnd){let t=sec;const set=()=>{const ring=$('ring');if(ring){ring.textContent=t;ring.style.background=`conic-gradient(var(--gold) ${t/sec*360}deg,#ffffff1a 0)`}};set();
+ const id=setInterval(()=>{t--;if(t>=0){set();if(t<=3)SFX.tick()}if(t<=0){clearInterval(id);onEnd()}},1000);T.push(id)}
+
+/* ----- 퀴즈 ----- */
+function runQuiz(){const r=R();S.ans={};S.qDone=false;draw();const t0=Date.now();S.qt0=t0;
+ S.players.filter(p=>p.id!==S.me).forEach(p=>later(()=>{if(cur().s!=='quiz')return;answer(p.id,Math.random()<.68?r.a:pick([0,1,2,3].slice(0,r.opts.length).filter(i=>i!==r.a)),Date.now()-t0)},rnd(900,QSEC*1000-500)));
+ S.fin=()=>{finishQuiz()};
+ countdown(QSEC,()=>{finishQuiz();later(go,1200)})}
+function answer(id,i,ms){if(S.ans[id]||cur().s!=='quiz'||S.qDone)return;S.ans[id]={i,ms};updRope();if(id===S.me){SFX.pop();phone()}
+ if(N()&&Object.keys(S.ans).length>=N()){const l=$('live');if(l)l.textContent='전원 응답 완료! 시간이 끝나면 결과가 나와요'}}
+function updRope(){const a=team('A').filter(p=>S.ans[p.id]).length,b=team('B').filter(p=>S.ans[p.id]).length,n=Math.max(1,team('A').length);
+ const mk=$('mk');if(mk)mk.style.left=(50-(a-b)/n*42)+'%';const l=$('live');if(l)l.textContent=`응답 · A ${a}/${team('A').length}  ·  B ${b}/${team('B').length}`}
+function finishQuiz(){if(S.qDone)return;S.qDone=true;S.fin=null;const r=R(),ok=p=>S.ans[p.id]&&S.ans[p.id].i===r.a;
+ let ca=team('A').filter(ok).length,cb=team('B').filter(ok).length,x=null;
+ if(r.rudolph&&S.wins.A!==S.wins.B){x=S.wins.A<S.wins.B?'A':'B';if(x==='A')ca*=2;else cb*=2}
+ S.players.forEach(p=>{p.gain=0;if(ok(p)){p.pts+=100;p.gain=100}});
+ const right=S.players.filter(ok).sort((a,b)=>S.ans[a.id].ms-S.ans[b.id].ms);
+ const win=ca===cb?null:ca>cb?'A':'B';if(win)S.wins[win]++;const nOk=right.length,nNa=S.players.filter(p=>!S.ans[p.id]).length;S.last={ca,cb,x,win,mvp:right[0]||null,W:right,nOk,nNa,nNo:N()-nOk-nNa};
+ const mk=$('mk');if(mk)mk.style.left=win==='A'?'12%':win==='B'?'88%':'50%';phone()}
+
+/* ----- 연타 ----- */
+function runTap(){S.taps={};S.players.forEach(p=>S.taps[p.id]=0);S.tapOn=false;S.tDone=false;draw();
+ S.fin=()=>{S.tapOn=false;finishTap()};
+ countdown(3,()=>{SFX.fan();S.tapOn=true;phone();
+  S.players.filter(p=>p.id!==S.me).forEach(p=>{const rate=rnd(4,8.5);every(()=>{if(S.tapOn)S.taps[p.id]++},1000/rate)});
+  every(updTap,150);countdown(10,()=>{S.tapOn=false;finishTap();later(go,1100)})})}
+const GOAL=85;
+const tapRank=()=>[...S.players].sort((a,b)=>(S.taps[b.id]||0)-(S.taps[a.id]||0));
+function updTap(){const rk=tapRank(),mx=Math.max(GOAL,S.taps[rk[0]?.id]||0);const rc=$('race');
+ if(rc)rc.innerHTML=rk.slice(0,8).map((p,i)=>`<div class="rl"><span class="rk">${i+1}</span><span class="nm t${p.team}">${esc(p.name)}</span><div class="bar"><i style="width:${Math.min(100,(S.taps[p.id]||0)/mx*100)}%"></i><em style="left:${Math.min(100,(S.taps[p.id]||0)/mx*100)}%">🛷</em></div><b>${S.taps[p.id]||0}</b></div>`).join('');
+ const m=me();if(m){const r=$('myRank');if(r)r.textContent=(rk.findIndex(p=>p.id===m.id)+1)+' / '+N();const sl=$('mySled');if(sl)sl.style.left=Math.min(88,(S.taps[m.id]||0)/GOAL*88)+'%'}}
+function finishTap(){if(S.tDone)return;S.tDone=true;S.fin=null;updTap();const all=tapRank(),half=Math.ceil(all.length/2);
+ S.players.forEach(p=>p.gain=0);all.slice(0,half).forEach(p=>{p.pts+=100;p.gain=100});
+ S.last={win:null,mvp:all[0]||null,W:all,tap:true};phone()}
+
+/* ----- 아이템 룰렛 ----- */
+function runItems(){const L=S.last||{};S.elig=(L.W||[]).slice(0,CAP()).map(p=>p.id);S.item={};S.use={};S.sel=[];S.revealed=false;S.note={};
+ S.elig.forEach(id=>{const it=drawItem();S.item[id]=it;if(it.id==='star'){byId(id).pts+=100}});
+ draw();SFX.roll();const iw=$('iw');if(iw)iw.classList.add('spin');
+ S.fin=()=>{finishItems()};
+ later(()=>{S.revealed=true;const iw=$('iw');if(iw)iw.classList.remove('spin');SFX.ding();const il=$('ilist');if(il)il.innerHTML=ilist();phone();fit();
+  S.elig.filter(id=>id!==S.me&&!S.item[id].auto).forEach(id=>later(()=>{decide(id,Math.random()<.85)},rnd(1500,9000)));
+  checkItems();countdown(ISEC,()=>{finishItems();go()})},2600)}
+function decide(id,use){if(cur().s!=='items'||S.use[id]||!S.revealed)return;const it=S.item[id];let c=[];
+ if(use&&it.id==='steal'){c=id===S.me?[...S.sel]:shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,3);if(!c.length)return}
+ S.use[id]={use,c,t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();if(id===S.me){SFX.pop();phone()}checkItems()}
+function checkItems(){if(S.elig.every(id=>S.item[id].auto||S.use[id])){T.forEach(x=>{clearInterval(x);clearTimeout(x)});T=[];S.fin=()=>{finishItems()};later(()=>{finishItems();go()},900)}}
+function finishItems(){S.revealed=true;S.fin=null}
+
+/* ----- FINAL STEAL ----- */
+function runPick(){S.elig=[...S.players].sort((a,b)=>b.pts-a.pts).slice(0,FINCAP()).map(p=>p.id);S.item={};S.use={};S.sel=[];S.note={};
+ S.elig.forEach(id=>S.item[id]=ITEMS[0]);S.revealed=true;draw();music();
+ S.elig.filter(id=>id!==S.me).forEach(id=>later(()=>{if(cur().s!=='pick'||S.use[id])return;S.use[id]={use:true,c:shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,3),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();chk()},rnd(1500,12000)));
+ const chk=()=>{if(S.elig.every(id=>S.use[id])){T.forEach(x=>{clearInterval(x);clearTimeout(x)});T=[];later(go,900)}};S.chk=chk;
+ countdown(PSEC,go)}
+
+/* ----- 교환 정리 ----- */
+function runResolve(){const c=cur();S.log=[];S.hl={};draw();const steps=[];const locked=new Set(),shield=new Set();
+ const users=S.elig.filter(id=>S.use[id]&&S.use[id].use).map(byId).filter(Boolean);
+ const sh=users.filter(p=>S.item[p.id].id==='shield'),st=users.filter(p=>S.item[p.id].id==='steal').sort((a,b)=>S.use[a.id].t-S.use[b.id].t);
+ const others=S.elig.map(byId).filter(p=>p&&!(S.use[p.id]&&S.use[p.id].use&&!S.item[p.id].auto));
+ if(others.length&&!c.fin)steps.push(()=>{others.forEach(p=>{const it=S.item[p.id];S.log.unshift(`${esc(p.name)} · ${it.ic} ${it.t} ${it.auto?(it.id==='star'?'→ +100점 획득!':'→ 꽝!'):'→ 사용 안 함 (소멸)'}`)});SFX.pop()});
+ if(sh.length)steps.push(()=>{sh.forEach(p=>{shield.add(S.gift[p.id]);S.hl[p.id]='shd';S.note[p.id]=`🛡️ 쉴드 사용!<br>이번 라운드 #${S.gift[p.id]}은 안전해요`});S.log.unshift(`🛡️ 쉴드: ${sh.map(p=>`${esc(p.name)} #${S.gift[p.id]}`).join(', ')}`);SFX.ding()});
+ st.forEach((p,ix)=>steps.push(()=>{const rk=ix+1,miss=[];
+  for(const n of S.use[p.id].c){const v0=holder(n);const r=tryTake(p,n,locked,shield);if(r.ok){S.log.unshift(`${rk}. <b class="t${p.team}">${esc(p.name)}</b> 🎯 ${r.free?'🆓 남은 선물':esc(r.v.name)+'님의'} <b class="gold">#${n}</b> 획득 <span class="sub">(${r.free?'남은 선물로':esc(r.v.name)} → #${r.own})</span>${miss.length?`<br><span class="sub">${miss.join(' · ')}</span>`:''}`);SFX.ding();return}miss.push(r.why)}
+  S.note[p.id]=S.note[p.id]||`⏰ 늦었어요! Too late!<br>고른 선물을 다른 사람이 먼저 가져갔어요 · 내 선물 #${S.gift[p.id]} 유지`;
+  S.log.unshift(`${rk}. ${esc(p.name)} · ⏰ 늦어서 못 가져옴 → 내 선물 유지 <span class="sub">${miss.join(' · ')}</span>`);SFX.buzz()}));
+ if(!steps.length)steps.push(()=>{S.log.unshift('이번 라운드는 선물 번호 변화가 없어요');SFX.pop()});
+ let k=0;const render=()=>{const b=$('board'),l=$('log');if(b)b.outerHTML=board();if(l)l.innerHTML=S.log.map(x=>`<div>${x}</div>`).join('');phone();fit()};
+ const done=()=>{const w=$('rwait');if(w)w.style.visibility='visible';if(c.fin)confetti()};
+ S.fin=()=>{while(k<steps.length)steps[k++]();render();done();return 'stay'};
+ const run=()=>{if(cur().s!=='resolve')return;steps[k++]();render();if(k<steps.length)later(run,steps.length>10?500:900);else{S.fin=null;done()}};
+ later(run,700)}
+
+/* ----- 폭탄 ----- */
+function nextBomb(){S.bp++;S.note={};S.hl={};const pool=S.players.filter(p=>p.id!==S.bh);const h=(S.bp===2&&me())?me():(pool.length?pick(pool):null);S.bh=h?h.id:null;S.sel=[];S.bChoice=null;S.bDone=false;draw();SFX.whoosh();
+ if(h&&h.id!==S.me)later(()=>{const own=S.gift[h.id];S.bChoice=pick(allNums().filter(n=>n!==own))},rnd(2000,6000));
+ const boom=()=>{if(S.bDone)return;S.bDone=true;S.fin=null;const b=$('bomb'),bd=$('bd');SFX.boom();if(b){b.textContent='💥';b.style.animation='none'}
+  let msg='BOOM!';if(h){const own=S.gift[h.id];const n=S.bChoice||pick(allNums().filter(x=>x!==own));const r=n?tryTake(h,n,new Set(),new Set()):{ok:false,why:'대상 없음'};
+   msg=r.ok?`BOOM! <b class="gold">${esc(h.name)}</b> #${r.own} ⇄ #${n} <b>${esc(r.v.name)}</b>`:'BOOM! '+r.why;const bo=$('board');if(bo)bo.outerHTML=board()}
+  if(bd)bd.innerHTML=msg+`<br><span class="sub">${S.bp<3?'[다음 ▶] → 다음 폭탄':'[다음 ▶] → 다음 라운드'}</span>`;phone();fit()};
+ S.fin=()=>{boom();return 'stay'};
+ countdown(BSEC,boom)}
+
+/* ===== 참가자 휴대폰 화면 ===== */
+const ph=$('ph'),pf=$('phone');
+function grid(max){const m=me();const ps=S.players.filter(p=>p.id!==m.id);
+ const cells=[...ps.map(p=>({n:S.gift[p.id],w:esc(p.name)})),...S.free.map(n=>({n,w:'🆓 남은 선물',f:1}))];
+ return `<div class="ng">${cells.map(({n,w,f})=>{const i=S.sel.indexOf(n);return `<button type="button" data-n="${n}" class="${i>=0?'sel':''} ${f?'fr':''}"><b>#${n}</b><small>${w}</small>${i>=0&&max>1?`<i>${i+1}</i>`:''}</button>`}).join('')}</div>`}
+function phone(){const m=me(),c=cur();pf.className=m?m.team:'';
+ if(!m){ph.innerHTML=`<div style="font-size:70px;margin-top:30px">🎁</div><h2 class="f" style="font-size:34px">GIFT CLASH</h2><p>이름을 입력하고 입장하세요</p>
+   <input id="nm" maxlength="12" placeholder="이름 (예: Jackson)" autocomplete="off"><button class="pbtn" id="bJoin" type="button">입장하기</button>
+   <p style="font-size:13px;opacity:.8">입장 순서대로 A팀 / B팀이 자동으로 정해져요</p>`;
+   $('bJoin').onclick=()=>{const v=$('nm').value.trim();if(v)join(v,true)};$('nm').onkeydown=e=>{if(e.key==='Enter')$('bJoin').click()};requestAnimationFrame(fit);return}
+ const g=S.gift[m.id],r=c.r!=null?ROUNDS[c.r]:null;
+ const top=`<div class="phd"><span>${label(c)}</span><span>${m.pts}점${N()?` · ${rankOf(m.id)}위`:''}</span><span>${g?`🎁 <b>#${g}</b>`:''}</span></div>`;
+ const tabs=g&&!['lobby'].includes(c.s)?`<button type="button" class="pbt" id="bPb">${S.pb?'← 게임 화면':'📋 전체 선물 번호표'}</button>`:'';
+ const inGame=!['lobby','howto','deal','roles','ending'].includes(c.s);
+ const card=S.pb?'':m.role==='grinch'&&!m.used&&inGame&&!S.gMode?`<button class="pbtn" id="bRole" type="button" style="margin-top:auto">😈 GRINCH 카드 사용</button>`:m.role==='santa'&&!m.used&&inGame?`<p style="margin-top:auto;font-size:14px">🎅 SANTA 카드 대기 중 · 누가 내 선물을 노리면 1번 자동으로 막아요</p>`:'';
+ let b='';
+ if(S.pb)b=`<div class="mb">${[...S.players].sort((a,b)=>S.gift[a.id]-S.gift[b.id]).map(p=>`<span class="${p.id===m.id?'me':''}"><b>#${S.gift[p.id]}</b> ${esc(p.name)}</span>`).join('')}${S.free.map(n=>`<span><b>#${n}</b> 🆓 남음</span>`).join('')}</div>`;
+ else if(S.gMode)b=`<p style="margin:0">😈 가져올 선물을 누르세요</p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bCancel" style="flex:1;background:#0005;color:#fff">취소</button><button class="pbtn" type="button" id="bOk" style="flex:1.4" ${S.sel.length?'':'disabled'}>가져오기 ${S.sel.map(n=>'#'+n).join('')}</button></div>`;
+ else if(c.s==='lobby')b=`<div style="font-size:90px;margin-top:40px">${m.team==='A'?'🔴':'🟢'}</div><h2 class="f" style="font-size:44px">TEAM ${m.team}</h2><p>${m.no}번째 입장 · 게임 시작을 기다리는 중…</p>`;
+ else if(c.s==='howto')b=`<p style="margin-top:16px">HOW TO PLAY · ${c.k+1} / 4</p><div style="font-size:70px">${HOWTO[c.k].ic}</div><h2 class="f" style="font-size:30px">${HOWTO[c.k].t}</h2><div class="role" style="text-align:left;font-size:15px;line-height:1.5">${HOWTO[c.k].en}<hr style="border:0;border-top:1px solid #fff4">${HOWTO[c.k].ko}</div>`;
+ else if(false)b=`<h2 class="f" style="font-size:30px;margin-top:20px">HOW TO PLAY</h2><div class="role" style="text-align:left;font-size:17px;line-height:1.6">① 🎁 내 선물 번호가 정해져요<br>② ❓ 퀴즈 정답 +100점 (10초)<br>③ 🎰 빠른 TOP ${CAP()}명은 아이템!<br>&nbsp;&nbsp;&nbsp;🎯 STEAL · 🛡️ SHIELD<br>④ 🏁 마지막 내 번호 선물을 가져가요</div><p>큰 화면을 보세요!</p>`;
+ else if(c.s==='deal')b=`<p style="margin-top:20px">내 선물 번호 · My gift</p><div class="emo f" style="font-size:120px;font-weight:700">#${g}</div><p>이 번호를 지키거나, 더 좋은 번호를 가져오세요!</p>`;
+ else if(c.s==='roles')b=m.role?`<div class="role pop"><div style="font-size:80px">${m.role==='grinch'?'😈':'🎅'}</div><h2 class="f" style="font-size:32px">${m.role==='grinch'?'GRINCH':'SANTA'}</h2><p>${m.role==='grinch'?'Anytime, tap the <b>GRINCH</b> button at the bottom, choose a gift and take it! (once)<br>언제든 아래 <b>GRINCH 버튼</b>을 눌러 원하는 선물을 바로 가져와요 (1번)':'Works automatically! The first time someone tries to take your gift, it is blocked. (once)<br>자동 발동! 누가 내 선물을 처음 가져가려 하면 1번 막아줘요'}</p><p style="font-size:13px;opacity:.8">쉿! 아무에게도 보여주지 마세요</p></div>`:`<div style="font-size:80px;margin-top:40px">🙂</div><p>이번엔 비밀 카드가 없어요<br>누가 받았을지 눈치를 살펴보세요!</p>`;
+ else if(c.s==='intro'||c.s==='fintro')b=`<h2 class="f" style="font-size:36px;margin-top:50px">${c.s==='fintro'?'FINAL':'ROUND '+(c.r+1)}</h2><p>${c.s==='fintro'?(S.players.sort&&[...S.players].sort((a,b)=>b.pts-a.pts).slice(0,FINCAP()).some(p=>p.id===m.id)?'🎉 FINAL STEAL 대상이에요!':'이번엔 구경하는 차례예요'):r.type==='quiz'?'곧 문제가 나와요! 정답 +100점':r.type==='tap'?'곧 연타 시작! 개인전 · 상위 절반 +100점':'💣 폭탄이 누구에게 갈까요?'}</p>`;
+ else if(c.s==='quiz'){const a=S.ans[m.id];b=`<p style="margin:0;font-size:19px;line-height:1.3"><b class="f">${esc(r.q)}</b><br><span style="font-size:15px;opacity:.85">${esc(r.k)}</span></p>${r.opts.map((o,i)=>`<button class="opt c${i} ${a?(a.i===i?'chk':'dimo'):''}" type="button" data-i="${i}" ${a||S.qDone?'disabled':''}><span>${a&&a.i===i?'✔':['★','●','▲','■'][i]}</span><span style="line-height:1.2">${esc(o)}<br><small style="font-size:13px;opacity:.85">${esc(r.okr[i])}</small></span></button>`).join('')}<p style="margin:0">${a?'✔ 답변 완료! 결과는 곧 나와요':'정답을 누르세요 · Tap your answer'}</p>`}
+ else if(c.s==='reveal'){const a=S.ans[m.id],ok=a&&a.i===r.a,e=S.last.W.findIndex(p=>p.id===m.id);b=`<div style="font-size:90px;margin-top:30px">${ok?'⭕':'❌'}</div><h2 class="f" style="font-size:36px">${ok?'정답! +100점':a?'아쉬워요':'시간 초과'}</h2><p>정답 · ${esc(r.opts[r.a])} (${esc(r.okr[r.a])})</p>${ok&&e<CAP()?`<p class="role" style="font-size:20px">🎰 빠른 순 ${e+1}위!<br>아이템 룰렛에 당첨됐어요</p>`:''}`}
+ else if(c.s==='tap')b=S.tapOn?`<p style="margin:0">계속 누르세요! · Keep tapping!</p><div class="mytrack"><span class="finl"></span><span id="mySled" style="left:${Math.min(88,(S.taps[m.id]||0)/GOAL*88)}%">🛷</span></div><p style="margin:0;font-size:20px">현재 <b id="myRank">-</b>위</p><button class="tap" id="bTap" type="button">TAP!</button><h2 class="f" style="font-size:44px" id="myT">${S.taps[m.id]||0}</h2>`:`<h2 class="f" style="font-size:40px;margin-top:80px">READY…</h2><p>개인전 · 누를수록 내 썰매가 달려요!</p>`;
+ else if(c.s==='tapres'){const e=S.last.W.findIndex(p=>p.id===m.id);b=`<div style="font-size:80px;margin-top:30px">🛷</div><h2 class="f" style="font-size:40px">${e+1}위 / ${N()}</h2><p>${S.taps[m.id]||0} taps · ${m.gain?'🎉 상위권! +100점':'아쉽게 +100점은 못 받았어요'}</p>${e>=0&&e<CAP()?`<p class="role" style="font-size:20px">🎰 TOP ${e+1}!<br>아이템 룰렛에 당첨됐어요</p>`:''}`}
+ else if(c.s==='items'){const it=S.item[m.id],u=S.use[m.id];
+   if(!it)b=`<div style="font-size:80px;margin-top:40px">👀</div><p>이번엔 아이템이 없어요<br>빠른 순 ${S.elig.length}명만 받아요</p>`;
+   else if(!S.revealed)b=`<p style="margin-top:20px">아이템 룰렛!</p><div class="pspin">${ITEMS.map(x=>`<span>${x.ic}</span>`).join('')}</div><p>두구두구두구…</p>`;
+   else b=`<div class="role pop"><div style="font-size:70px">${it.ic}</div><h2 class="f" style="font-size:30px">${it.t} <small>${it.ko}</small></h2><p style="margin:6px 0">${it.en}<br>${it.kr}</p></div>`+
+     (it.auto?`<p>✔ 자동 적용됐어요</p>`:u?`<p style="font-size:20px">${u.use?(it.id==='steal'?`🎯 노리는 선물<br>${u.c.map(n=>`#${n}`).join(' → ')}`:'🛡️ 쉴드 사용!'):'✖ 버렸어요 (소멸)'}</p><p>결과를 기다리세요</p>`:
+     it.id==='steal'?`<p style="margin:0;font-size:15px">갖고 싶은 선물을 최대 3개 누르세요<br>1순위를 누가 먼저 가져갔으면 → 2순위 → 3순위로 시도해요 · 빨리 확정할수록 유리!</p>${grid(3)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">버리기</button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 사용하기</button></div>`:
+     `<p style="margin:0">지금 사용할까요? 안 쓰면 사라져요</p><div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">버리기</button><button class="pbtn" type="button" id="bUse" style="flex:1.4">🛡️ 사용하기</button></div>`)}
+ else if(c.s==='pick'){const mine=S.elig.includes(m.id),u=S.use[m.id];
+   b=!mine?`<div style="font-size:80px;margin-top:40px">👀</div><p>상위 ${S.elig.length}명이 고르는 중이에요<br>내 선물 #${g}이 노려질 수도…</p>`:u?`<div style="font-size:70px;margin-top:30px">🎯</div><p style="font-size:20px">노리는 선물<br>${u.c.map(n=>`#${n}`).join(' → ')}</p><p>결과를 기다리세요</p>`:
+   `<p style="margin:0;font-size:15px">🏁 FINAL · 갖고 싶은 선물을 최대 3개 누르세요 (1순위 → 2순위 → 3순위)</p>${grid(3)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">지금 선물 유지</button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 확정</button></div>`}
+ else if(c.s==='bomb'&&S.bh===m.id&&!S.bDone)b=S.bChoice?`<div class="bomb" style="font-size:100px">💣</div><h2 class="f" style="font-size:28px">#${S.bChoice}와 교환 예정!</h2>`:`<p style="margin:0">💣 폭탄이 당신에게! 바꿀 사람의 선물을 누르세요</p>${grid(1)}<button class="pbtn" type="button" id="bOk" ${S.sel.length?'':'disabled'}>💣 이 선물과 교환 ${S.sel.map(n=>'#'+n).join('')}</button>`;
+ else if(c.s==='resolve'||c.s==='bomb')b=`<p style="margin-top:24px">지금 내 선물 번호 · My gift</p><h2 class="f" style="font-size:80px">#${g}</h2>${S.note[m.id]?`<div class="role pop" style="font-size:20px">${S.note[m.id]}</div>`:`<p style="opacity:.85">번호 변화 없음 👍</p>`}`;
+ else if(c.s==='ending')b=`<p style="margin-top:24px">🎄 MERRY CHRISTMAS</p><p>당신의 최종 선물 · Your gift</p><div class="emo f" style="font-size:120px;font-weight:700">#${g}</div><p>앞에서 <b>#${g}</b> 선물을 가져가 열어 보세요!<br>${rankOf(m.id)}위 · ${m.pts}점</p>`;
+ ph.innerHTML=top+tabs+b+card;requestAnimationFrame(fit);
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('bPb',()=>{S.pb=!S.pb;phone()});
+ ph.querySelectorAll('.opt').forEach(x=>x.onclick=()=>answer(m.id,+x.dataset.i,Date.now()-S.qt0));
+ const max=S.gMode||c.s==='bomb'?1:3;
+ ph.querySelectorAll('.ng button').forEach(x=>x.onclick=()=>{const n=+x.dataset.n,i=S.sel.indexOf(n);if(i>=0)S.sel.splice(i,1);else{if(max===1)S.sel=[];if(S.sel.length<max)S.sel.push(n)}SFX.pop();phone()});
+ on('bOk',()=>{if(!S.sel.length)return;if(S.gMode)return grinch(m,S.sel[0]);if(c.s==='bomb'){S.bChoice=S.sel[0];phone()}});
+ on('bUse',()=>{if(c.s==='pick'){if(!S.sel.length)return;S.use[m.id]={use:true,c:[...S.sel],t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();phone();S.chk&&S.chk();return}decide(m.id,true)});
+ on('bSkip',()=>{if(c.s==='pick'){S.use[m.id]={use:false,c:[],t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();phone();S.chk&&S.chk();return}decide(m.id,false)});
+ on('bCancel',()=>{S.gMode=false;S.sel=[];phone()});
+ on('bRole',()=>{S.gMode=true;S.sel=[];phone()});
+ const bt=$('bTap');if(bt)bt.onpointerdown=e=>{e.preventDefault();if(!S.tapOn)return;S.taps[m.id]++;const t=$('myT');t.textContent=S.taps[m.id];t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');
+  bt.classList.remove('hit');void bt.offsetWidth;bt.classList.add('hit');const f=document.createElement('span');f.className='plus';f.textContent='+1';f.style.left=(30+Math.random()*40)+'%';ph.appendChild(f);setTimeout(()=>f.remove(),600);
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}tone(500+S.taps[m.id]%12*40,.05,'square',.05)}}
+function grinch(m,n){S.gMode=false;S.sel=[];m.used=true;S.note={};const r=tryTake(m,n,new Set(),new Set());const ov=$('ov');
+ ov.innerHTML=`<div class="pop"><div style="font-size:130px">😈</div><h2 class="big">GRINCH!</h2><p class="mid" style="margin-top:12px">${r.ok?`<span class="t${m.team}">${esc(m.name)}</span>님이 ${esc(r.v.name)}님의 <b class="gold">#${n}</b>을 가져갔어요! <span class="sub">(${esc(r.v.name)} → #${r.own})</span>`:`${r.why} · 실패!`}</p></div>`;
+ ov.className='on';SFX.boom();confetti();setTimeout(()=>{ov.className=''},3200);const b=$('board');if(b)b.outerHTML=board();phone();fit()}
+
+/* ===== 조작 ===== */
+$('bNext').onclick=()=>{ac();next()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();ac();next()}else if(e.key==='f'||e.key==='F')$('bFs').click();else if(e.key==='m'||e.key==='M')$('bSnd').click()});
+$('bSnd').onclick=()=>{S.snd=!S.snd;$('bSnd').innerHTML=(S.snd?'🔊':'🔇')+'<span class="tx"> 소리</span>';if(!S.snd)stopMusic()};
+$('bFs').onclick=()=>{const on=!document.body.classList.contains('fsm');document.body.classList.toggle('fsm',on);$('bFs').innerHTML=(on?'🗗':'⛶')+'<span class="tx"> '+(on?'전체화면 끄기':'전체화면')+'</span>';
+ try{const el=document.documentElement;if(on&&!document.fullscreenElement)(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}requestAnimationFrame(fit)};
+$('bPh').onclick=()=>{const w=$('phoneWrap');if(innerWidth<=980){w.classList.add('show');requestAnimationFrame(fit);return}w.hidden=!w.hidden;document.querySelector('.wrap').style.gridTemplateColumns=w.hidden?'minmax(0,1fr)':'';requestAnimationFrame(fit)};
+$('phoneWrap').addEventListener('click',e=>{if(e.target.id==='phoneWrap'||e.target.closest('#pcap'))$('phoneWrap').classList.remove('show')});
+const ro=new ResizeObserver(()=>fit());ro.observe($('stage'));ro.observe($('phone'));document.fonts&&document.fonts.ready.then(fit);
+scr.addEventListener('click',e=>{if(e.target.id==='bBots'){ac();addBots()}});
+scr.addEventListener('input',e=>{if(e.target.id==='gCnt'){const v=parseInt(e.target.value,10);S.gCount=v>0?Math.min(MAXP,v):0}});
+scr.addEventListener('change',e=>{if(e.target.id==='gCnt')setTimeout(draw,0)});
+document.addEventListener('pointerdown',()=>{ac();if(cur().s==='lobby'&&!mus&&S.snd)music()},{once:true});
+
+/* ===== 새 버전 반영 시 참가자 목록 유지 ===== */
+function save(){try{window.claude?.hot?.snapshot(()=>({players:S.players.map(p=>({...p,role:null,used:false,pts:0})),me:S.me}))}catch(e){}}
+function start(d){if(d&&Array.isArray(d.players)){S.players=d.players;S.me=d.me||null}enter()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+
+</body>
+</html>
