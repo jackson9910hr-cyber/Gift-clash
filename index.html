@@ -359,7 +359,7 @@ const V={
    <p class="sub" style="text-align:center">접속 순서대로 A → B → A → B … 자동 배정 · 항상 1:1<br>선물에 <b class="gold">1번 ~ ${Math.max(GN(),1)}번</b> 번호를 붙여 앞에 놓아 주세요</p>
    <div class="gcnt"><label for="gCnt">🎁 준비된 선물 개수</label><input id="gCnt" type="number" min="0" max="50" inputmode="numeric" value="${S.gCount||''}" placeholder="자동 = 인원 수 (${N()})"><span class="sub">인원보다 많으면 남는 선물(🆓)도 가져올 수 있어요</span></div>
    <div class="plist">${S.players.map(p=>`<span class="pc ${p.team}">${esc(p.name)}</span>`).join('')||'<span class="sub">아직 아무도 없어요</span>'}</div>
-   <div style="text-align:center"><button class="sbtn" type="button" id="bBots">🤖 ${LIVE?'테스트용 가상 참가자 채우기':'데모: 30명 채우기'}</button></div>
+   <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="sbtn ghost" type="button" id="bReset" style="margin-top:16px">🔄 참가자 초기화${LIVE?' · 새 방 만들기':''}</button><button class="sbtn" type="button" id="bBots">🤖 ${LIVE?'테스트용 가상 참가자 채우기':'데모: 30명 채우기'}</button></div>
    <p class="demo" style="text-align:center">데모 모드 · 휴대폰 미리보기에서 직접 입장해 보세요 · 아무도 없어도 [게임 시작 ▶]으로 테스트할 수 있어요</p></div></div>`,
  howto:c=>{const H=HOWTO[c.k];return `<p class="mid gold">HOW TO PLAY · ${c.k+1} / 4</p><div class="hw pop"><div class="hi">${H.ic}</div><h2 class="big">${H.t}</h2>
    <p class="hen">${H.en}</p><p class="hko">${H.ko}</p></div><div class="dots">${HOWTO.map((_,i)=>`<i class="${i===c.k?'on':''}"></i>`).join('')}</div>`},
@@ -520,6 +520,7 @@ function grid(max){const m=me();const ps=S.players.filter(p=>p.id!==m.id);
  const cells=[...ps.map(p=>({n:S.gift[p.id],w:esc(p.name)})),...S.free.map(n=>({n,w:'🆓 남은 선물',f:1}))];
  return `<div class="ng">${cells.map(({n,w,f})=>{const i=S.sel.indexOf(n);return `<button type="button" data-n="${n}" class="${i>=0?'sel':''} ${f?'fr':''}"><b>#${n}</b><small>${w}</small>${i>=0&&max>1?`<i>${i+1}</i>`:''}</button>`}).join('')}</div>`}
 function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
+ if(PLAY&&S.closed)return;
  if(!m&&PLAY&&S.me){ph.innerHTML=S.late?`<div style="font-size:70px;margin-top:40px">⏰</div><h2 class="f" style="font-size:28px">입장이 마감됐어요</h2><p>게임이 이미 시작됐거나 인원(50명)이 다 찼어요<br>큰 화면으로 함께 즐겨 주세요!</p>`:`<div style="font-size:70px;margin-top:40px" class="pulse">🎁</div><h2 class="f" style="font-size:28px">입장 중…</h2><p>잠시만 기다려 주세요</p>`;requestAnimationFrame(fit);return}
  if(!m){ph.innerHTML=`<div style="font-size:70px;margin-top:30px">🎁</div><h2 class="f" style="font-size:34px">GIFT CLASH</h2><p>이름을 입력하고 입장하세요</p>
    <input id="nm" maxlength="12" placeholder="이름 (예: Jackson)" autocomplete="off"><button class="pbtn" id="bJoin" type="button">입장하기</button>
@@ -606,7 +607,7 @@ function applySnap(v){if(!v)return;const stageChanged=v.i!==S.i;S.i=v.i||0;S.pla
  const key=JSON.stringify({...v,taps:null});if(!me()&&$('nm'))return;if(key!==lastKey){lastKey=key;head();phone()}else{const r=$('myRank');if(r){const rk=[...S.players].sort((a,b)=>(S.taps[b.id]||0)-(S.taps[a.id]||0));r.textContent=(rk.findIndex(p=>p.id===S.me)+1)+' / '+N()}}}
 function playJoin(name){const k='gc_'+PLAY;const ref=rref('players').push({name:name.slice(0,12),t:Date.now()});S.me=ref.key;try{sessionStorage.setItem(k,S.me)}catch(e){}listenLate();phone()}
 function listenLate(){if(S.me)rref('late/'+S.me).on('value',x=>{S.late=!!x.val();phone()})}
-function initPlay(){document.body.classList.add('play');if(!LIVE){ph.innerHTML='<h2 class="f" style="margin-top:60px">연결 실패</h2><p>인터넷 연결을 확인하고 새로고침해 주세요</p>';return}
+function initPlay(){if(LIVE)rref('closed').on('value',x=>{if(x.val()){S.closed=true;ph.innerHTML='<div style="font-size:70px;margin-top:40px">🔄</div><h2 class="f" style="font-size:28px">방이 초기화됐어요</h2><p>진행자 화면의 <b>새 QR 코드</b>를 다시 찍어 주세요</p>';pf.className=''}});document.body.classList.add('play');if(!LIVE){ph.innerHTML='<h2 class="f" style="margin-top:60px">연결 실패</h2><p>인터넷 연결을 확인하고 새로고침해 주세요</p>';return}
  try{S.me=sessionStorage.getItem('gc_'+PLAY)||null}catch(e){}listenLate();
  rref('st').on('value',x=>applySnap(x.val()));
  setInterval(()=>{if(cur().s==='tap'&&S.tapOn&&S.me){const n=S.taps[S.me]||0;if(myTap.i!==S.i)myTap={i:S.i,n:0};if(n>myTap.n){myTap.n=n;rref('taps/'+S.me).set(n)}}},250);
@@ -630,7 +631,11 @@ $('bFs').onclick=()=>{const on=!document.body.classList.contains('fsm');document
 $('bPh').onclick=()=>{const w=$('phoneWrap');if(innerWidth<=980){w.classList.add('show');requestAnimationFrame(fit);return}w.hidden=!w.hidden;document.querySelector('.wrap').style.gridTemplateColumns=w.hidden?'minmax(0,1fr)':'';requestAnimationFrame(fit)};
 $('phoneWrap').addEventListener('click',e=>{if(e.target.id==='phoneWrap'||e.target.closest('#pcap'))$('phoneWrap').classList.remove('show')});
 const ro=new ResizeObserver(()=>fit());ro.observe($('stage'));ro.observe($('phone'));document.fonts&&document.fonts.ready.then(fit);
-scr.addEventListener('click',e=>{if(e.target.id==='bBots'){ac();addBots()}});
+scr.addEventListener('click',e=>{if(e.target.id==='bBots'){ac();addBots()}if(e.target.id==='bReset')resetRoom(e.target)});
+let rstT=null;
+function resetRoom(btn){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='⚠️ 한 번 더 누르면 모두 내보내요';btn.style.background='#e5383b';btn.style.color='#fff';clearTimeout(rstT);rstT=setTimeout(()=>{if(cur().s==='lobby')draw()},4000);return}
+ if(LIVE&&!PLAY){try{localStorage.removeItem('gc_host')}catch(e){}rref('').set({closed:true}).then(()=>location.reload(),()=>location.reload());return}
+ clearT();S.players=[];S.me=null;S.gift={};S.free=[];S.i=0;save();enter()}
 scr.addEventListener('input',e=>{if(e.target.id==='gCnt'){const v=parseInt(e.target.value,10);S.gCount=v>0?Math.min(MAXP,v):0}});
 scr.addEventListener('change',e=>{if(e.target.id==='gCnt')setTimeout(draw,0)});
 document.addEventListener('pointerdown',()=>{ac();if(cur().s==='lobby'&&!mus&&S.snd)music()},{once:true});
