@@ -315,8 +315,8 @@ const itemById=x=>x==='choice'?CHOICE:ITEMS.find(it=>it.id===x);
 /* 라운드별 아이템 대상: 첫 썰매 레이스=6~10등, 두 번째 썰매 레이스=10~15등, 13번=정답자 중 랜덤, 나머지=가장 빠른 5명 · 10번부터는 STEAL/SHIELD 직접 선택 */
 const RULE=n=>{const r=ROUNDS[n-1];if(r&&r.type==='tap'){const t=ROUNDS.slice(0,n).filter(x=>x.type==='tap').length;return t===1?{k:'range',a:6,b:10}:{k:'range',a:10,b:15}}return n===13?{k:'rand'}:{k:'fast'}};
 const CHOOSE=n=>n>=10;
-const pickElig=(W,n)=>{if(ROUNDS[n-1]?.noItem)return[];const r=RULE(n);let l=r.k==='range'?W.slice(r.a-1,r.b):r.k==='rand'?shuffle(W).slice(0,CAP()):W.slice(0,CAP());if(!l.length)l=W.slice(0,CAP());return l.map(p=>p.id)};
-const ruleTxt=n=>{const r=RULE(n),ch=CHOOSE(n);return r.k==='range'?{en:`🎁 BONUS! Ranks <b class="gold">${r.a}–${r.b}</b> win an item`,ko:`보너스! <b class="gold">${r.a}~${r.b}등</b>이 아이템`,ch}:r.k==='rand'?{en:`🍀 LUCKY DRAW! <b class="gold">${CAP()} random</b> winners get an item`,ko:`럭키 드로우! 맞힌 사람 중 <b class="gold">랜덤 ${CAP()}명</b>이 아이템`,ch}:{en:`The <b class="gold">${CAP()} fastest</b> win an item`,ko:`가장 빠른 <b class="gold">${CAP()}명</b>이 아이템`,ch}};
+const pickElig=(W,n)=>{if(ROUNDS[n-1]?.noItem)return[];if(ROUNDS[n-1]?.trend)return W.slice(0,5).map(p=>p.id);const r=RULE(n);let l=r.k==='range'?W.slice(r.a-1,r.b):r.k==='rand'?shuffle(W).slice(0,CAP()):W.slice(0,CAP());if(!l.length)l=W.slice(0,CAP());return l.map(p=>p.id)};
+const ruleTxt=n=>{const r=RULE(n),ch=CHOOSE(n);if(ROUNDS[n-1]?.trend)return{en:`🇰🇷 Korea Quiz! The <b class="gold">5 fastest</b> all get a 🎯 STEAL`,ko:`상식 퀴즈! 가장 빠른 <b class="gold">5명</b> 모두 🎯 STEAL`,ch:false};return r.k==='range'?{en:`🎁 BONUS! Ranks <b class="gold">${r.a}–${r.b}</b> win an item`,ko:`보너스! <b class="gold">${r.a}~${r.b}등</b>이 아이템`,ch}:r.k==='rand'?{en:`🍀 LUCKY DRAW! <b class="gold">${CAP()} random</b> winners get an item`,ko:`럭키 드로우! 맞힌 사람 중 <b class="gold">랜덤 ${CAP()}명</b>이 아이템`,ch}:{en:`The <b class="gold">${CAP()} fastest</b> win an item`,ko:`가장 빠른 <b class="gold">${CAP()}명</b>이 아이템`,ch}};
 const drawItem=()=>{let x=Math.random()*ITEMS.reduce((s,i)=>s+i.w,0);for(const it of ITEMS){if((x-=it.w)<0)return it}return ITEMS[0]};
 
 /* ===== 소리 (WebAudio로 직접 연주) ===== */
@@ -408,8 +408,8 @@ const V={
    <div class="cd"><div class="ci">${JI(96)}</div><b>JESUS ×${SA()}</b><p>Works <b>automatically</b>: the first time someone tries to take your gift, JESUS protects it! (once)</p><small>자동 발동: 누가 내 선물을 처음 가져가려 할 때 1번 막아줘요</small></div></div>
    <p class="sub" style="margin-top:14px">Check your phone secretly! 휴대폰을 몰래 확인하세요 🤫</p></div>`,
  intro:c=>{const r=ROUNDS[c.r],t={quiz:r.rudolph?'🦌 RUDOLPH RESCUE':'❓ QUIZ BATTLE',tap:'🛷 '+r.title,bomb:'💣 '+r.title}[r.type],
-   e=(r.rudolph?'The losing team\'s correct answers count <b class="gold">double</b>! · ':'')+(r.type==='tap'?'Every player for themselves! Top half <b class="gold">+100</b>':'Correct answer <b class="gold">+100 points</b>')+'<br>'+(r.noItem?'⭐ <b class="gold">Points-only round</b> — no item this time!':ruleTxt(c.r+1).en+(CHOOSE(c.r+1)?' · <b class="gold">you choose STEAL or SHIELD!</b>':'!')),
-   d=(r.rudolph?'지고 있는 팀은 정답 수가 <b class="gold">2배</b>! · ':'')+(r.type==='tap'?'개인전! 상위 절반 <b class="gold">+100점</b>':'정답 <b class="gold">+100점</b>')+' · '+(r.noItem?'⭐ <b class="gold">점수만 얻는 라운드</b> · 아이템 없음':ruleTxt(c.r+1).ko+(CHOOSE(c.r+1)?' · <b class="gold">STEAL / SHIELD 직접 선택!</b>':''));
+   e=(r.rudolph?'The losing team\'s correct answers count <b class="gold">double</b>! · ':'')+(r.type==='tap'?'Every player for themselves! Top half <b class="gold">+100</b>':'Correct answer <b class="gold">+100 points</b>')+'<br>'+(r.noItem?'⭐ <b class="gold">Points-only round</b> — no item this time!':ruleTxt(c.r+1).en+(CHOOSE(c.r+1)&&!r.trend?' · <b class="gold">you choose STEAL or SHIELD!</b>':'!')),
+   d=(r.rudolph?'지고 있는 팀은 정답 수가 <b class="gold">2배</b>! · ':'')+(r.type==='tap'?'개인전! 상위 절반 <b class="gold">+100점</b>':'정답 <b class="gold">+100점</b>')+' · '+(r.noItem?'⭐ <b class="gold">점수만 얻는 라운드</b> · 아이템 없음':ruleTxt(c.r+1).ko+(CHOOSE(c.r+1)&&!r.trend?' · <b class="gold">STEAL / SHIELD 직접 선택!</b>':''));
    return `<div class="pop"><p class="mid gold">ROUND ${c.r+1} / ${ROUNDS.length}</p><h2 class="big" style="margin:10px 0">${t}</h2><p class="mid hen">${e}</p><p class="sub" style="margin-top:10px;font-size:clamp(17px,1.9vw,24px)">${d}</p></div>`},
  quiz:c=>{const r=ROUNDS[c.r];return `<div class="ring" id="ring">${QSEC}</div>
    <h2 class="mid" style="font-size:clamp(26px,3.8vw,50px)">${esc(r.q)}</h2><p class="sub" style="margin-top:8px">${esc(r.k)}</p>
@@ -421,7 +421,7 @@ const V={
    ${banner(L)}${mvp(L,'⚡ 가장 빨리 맞힌 사람')}`},
  tap:c=>{const r=ROUNDS[c.r];return `<h2 class="mid">🛷 ${esc(r.title)}</h2><p class="sub">${esc(r.kr)} · 개인전! 각자 휴대폰에서 연타하면 내 썰매가 달려요</p><div class="ring" id="ring" style="margin-top:12px">3</div><h3 class="mid gold" style="margin:8px 0">🏁 LIVE TOP 8</h3><div class="race" id="race"></div>`},
  tapres:()=>{const L=S.last,top=L.W.slice(0,10);return `<h2 class="big pop">FINISH! 🏁</h2><p class="mid" style="margin-top:8px">상위 <b class="gold">${Math.ceil(N()/2)}명 +100점</b> · TOP <b class="gold">${CAP()}명</b>은 아이템 룰렛!</p><ol class="lb" style="max-width:720px;margin:14px auto 0">${top.map((p,i)=>`<li class="${i<3?'m'+i:''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm t${p.team}">${esc(p.name)}</span><span class="gf">🛷</span><b>${S.taps[p.id]||0} taps</b></li>`).join('')||'<li>참가자 없음</li>'}</ol>`},
- items:()=>`<h2 class="mid">🎰 ITEM ROULETTE</h2><p class="mid hen">${ruleTxt(cur().r+1).en}! ${CHOOSE(cur().r+1)?'<b class="gold">Choose STEAL or SHIELD</b> on your phone':'Tap <b>[Use]</b> or <b>[Skip]</b> on your phone'} — no tap, no item.</p><p class="sub" style="margin-top:6px">${ruleTxt(cur().r+1).ko} · 휴대폰에서 ${CHOOSE(cur().r+1)?'<b>STEAL / SHIELD 직접 선택</b>':'<b>[사용하기]</b> 또는 <b>[버리기]</b>'} · 안 고르면 소멸<br>🎯 STEAL은 <b class="gold">먼저 확정한 사람부터</b> 처리 · 고른 선물이 이미 다른 사람에게 옮겨졌으면 ⏰ 늦어서 실패</p>
+ items:()=>`<h2 class="mid">🎰 ITEM ROULETTE</h2><p class="mid hen">${ruleTxt(cur().r+1).en}! ${CHOOSE(cur().r+1)&&!R().trend?'<b class="gold">Choose STEAL or SHIELD</b> on your phone':'Tap <b>[Use]</b> or <b>[Skip]</b> on your phone'} — no tap, no item.</p><p class="sub" style="margin-top:6px">${ruleTxt(cur().r+1).ko} · 휴대폰에서 ${CHOOSE(cur().r+1)&&!R().trend?'<b>STEAL / SHIELD 직접 선택</b>':'<b>[사용하기]</b> 또는 <b>[버리기]</b>'} · 안 고르면 소멸<br>🎯 STEAL은 <b class="gold">먼저 확정한 사람부터</b> 처리 · 고른 선물이 이미 다른 사람에게 옮겨졌으면 ⏰ 늦어서 실패</p>
    <div class="ring" id="ring" style="margin-top:10px">${ISEC}</div>${itemWheel()}
    <div class="ilist" id="ilist">${ilist()}</div>
    <div class="rules">${ITEMS.map(it=>`<span>${it.ic} <b>${it.t}</b> ${it.kr}</span>`).join('')}</div>`,
@@ -504,8 +504,8 @@ function finishTap(){if(S.tDone)return;S.tDone=true;S.fin=null;updTap();const al
  S.last={win:null,mvp:all[0]||null,W:all,tap:true,E:pickElig(all,cur().r+1)};phone()}
 
 /* ----- 아이템 룰렛 ----- */
-function runItems(){const L=S.last||{};S.elig=(L.E||[]).filter(id=>byId(id));const CH=CHOOSE(cur().r+1);S.item={};S.use={};S.sel=[];S.revealed=false;S.note={};
- {const sh=shuffle(S.elig),ns=sh.length>=7?(Math.random()<.5?4:5):Math.ceil(sh.length*.65);sh.forEach((id,i)=>{S.item[id]=CH?CHOICE:itemById(i<ns?'steal':'shield')})}
+function runItems(){const L=S.last||{};S.elig=(L.E||[]).filter(id=>byId(id));const TR=!!R().trend,CH=!TR&&CHOOSE(cur().r+1);S.item={};S.use={};S.sel=[];S.revealed=false;S.note={};
+ {const sh=shuffle(S.elig),ns=sh.length>=7?(Math.random()<.5?4:5):Math.ceil(sh.length*.65);sh.forEach((id,i)=>{S.item[id]=CH?CHOICE:itemById(TR||i<ns?'steal':'shield')})}
  draw();SFX.roll();const iw=$('iw');if(iw)iw.classList.add('spin');
  S.fin=()=>{finishItems()};
  later(()=>{S.revealed=true;const iw=$('iw');if(iw)iw.classList.remove('spin');SFX.ding();const il=$('ilist');if(il)il.innerHTML=ilist();phone();fit();
