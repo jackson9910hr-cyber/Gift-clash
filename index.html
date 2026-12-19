@@ -153,6 +153,7 @@ button,.chip,.rnd,.logo{white-space:nowrap}
 .ng{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ng button{min-height:42px;border-radius:10px;background:#ffffff2a;color:#fff;font-family:Fredoka;font-weight:700;font-size:17px;position:relative}
 .ng button.sel{background:var(--gold);color:#1b1300}.ng button:disabled{opacity:.25}.ng button i{position:absolute;top:-6px;right:-6px;background:#0a1430;color:#fff;border-radius:99px;font-size:11px;font-style:normal;width:18px;height:18px;line-height:18px}
 .pbtn:disabled{opacity:.4}
+.viewban{display:inline-block;background:#2f6fe0;color:#fff;border-radius:99px;padding:6px 18px;font-size:18px;margin-bottom:12px}
 #phoneWrap[hidden]{display:none!important}
 .qrbox{background:var(--card);border:3px solid var(--gold);border-radius:28px;padding:24px 30px;text-align:center;max-width:520px;cursor:pointer}.qrbox .qr{width:min(300px,60vw)}
 .expl{max-width:1000px;margin:14px auto 0;background:#ffffff12;border:2px solid var(--gold);border-radius:20px;padding:14px 20px;text-align:left}.expl .hen{font-size:clamp(18px,2vw,26px)}.expl .sub{margin-top:6px}
@@ -286,7 +287,7 @@ const FLOW=[{s:'lobby'},{s:'howto',k:0},{s:'howto',k:1},{s:'howto',k:2},{s:'howt
 const HOWTO=[
  {ic:'🎁',t:'Your Gift Number',en:'When the game starts, you get a gift number <b>automatically</b>. The real gifts stay on the table until the very end — only the <b>numbers</b> move around during the game. Check your number on your phone!',ko:'게임이 시작되면 내 선물 번호가 <b>자동으로</b> 정해져요. 실제 선물은 끝까지 앞에 그대로 두고, 게임 중에는 <b>번호만</b> 바뀌어요. 내 번호는 휴대폰에서 확인하세요!'},
  {ic:'❓',t:'Answer & Race',en:'Answer each quiz on your phone within <b>10 seconds</b>. A correct answer gives you <b>+100 points</b>. In the <b>Sleigh Race</b>, tap the big button as fast as you can — the more you tap, the farther your sleigh goes!',ko:'휴대폰으로 퀴즈를 <b>10초 안에</b> 풀어요. 정답이면 <b>+100점</b>! <b>썰매 레이스</b>에서는 큰 버튼을 최대한 빨리 연타하세요. 많이 누를수록 내 썰매가 앞으로 달려가요!'},
- {ic:'🎰',t:'Item Roulette',en:'Usually the <b>5 fastest</b> win an item (some rounds are <b>points only</b>). Bonus rounds pick other players (e.g. <b>6th–10th</b>, or a <b>lucky draw</b>), and from <b>Round 10</b> you choose the item yourself:<br>🎯 <b>STEAL</b> — tap <b>one</b> gift you want and take it.<br>🛡️ <b>SHIELD</b> — keep your own gift safe this round.<br>You can choose to use it or not. <b>If you don\'t tap within the time limit, the item disappears</b> and you can\'t take or keep a gift.',ko:'보통은 가장 빠른 <b>5명</b>이 아이템을 받아요 (일부 라운드는 <b>점수만</b>). 보너스 라운드는 <b>6~10번째</b>나 <b>랜덤</b>으로 뽑고, <b>10라운드부터</b>는 아이템을 직접 골라요.<br>🎯 <b>STEAL</b> 원하는 선물 <b>1개</b>를 눌러 가져오기 · 🛡️ <b>SHIELD</b> 이번 라운드 내 선물 지키기<br>아이템은 쓰지 않아도 돼요. 단, <b>제한 시간 안에 누르지 않으면 아이템이 사라져</b> 선물을 가져오거나 지킬 수 없어요.'},
+ {ic:'🎰',t:'Item Roulette',en:'Usually the <b>7 fastest</b> win an item (some rounds are <b>points only</b>). Bonus rounds pick other players (e.g. <b>6th–10th</b>, or a <b>lucky draw</b>), and from <b>Round 10</b> you choose the item yourself:<br>🎯 <b>STEAL</b> — tap <b>one</b> gift you want and take it.<br>🛡️ <b>SHIELD</b> — keep your own gift safe this round.<br>You can choose to use it or not. <b>If you don\'t tap within the time limit, the item disappears</b> and you can\'t take or keep a gift.',ko:'보통은 가장 빠른 <b>7명</b>이 아이템을 받아요 (STEAL 4~5명 · 나머지 SHIELD) (일부 라운드는 <b>점수만</b>). 보너스 라운드는 <b>6~10번째</b>나 <b>랜덤</b>으로 뽑고, <b>10라운드부터</b>는 아이템을 직접 골라요.<br>🎯 <b>STEAL</b> 원하는 선물 <b>1개</b>를 눌러 가져오기 · 🛡️ <b>SHIELD</b> 이번 라운드 내 선물 지키기<br>아이템은 쓰지 않아도 돼요. 단, <b>제한 시간 안에 누르지 않으면 아이템이 사라져</b> 선물을 가져오거나 지킬 수 없어요.'},
  {ic:'🏁',t:'Take Your Gift',en:'When the game is over, find <b>your final gift number</b>, take that gift from the table and <b>open it</b>! The Top 15 scores will be shown on the big screen.',ko:'게임이 끝나면 <b>내 최종 선물 번호</b>의 선물을 앞에서 가져가 <b>열어 보세요</b>! 큰 화면에 1~15위 점수도 공개돼요.'}
 ];
 ROUNDS.forEach((r,i)=>{FLOW.push({s:'intro',r:i});
@@ -295,7 +296,7 @@ ROUNDS.forEach((r,i)=>{FLOW.push({s:'intro',r:i});
  if(r.type==='bomb')FLOW.push({s:'bomb',r:i});});
 FLOW.push({s:'fintro'},{s:'pick',fin:true},{s:'resolve',fin:true},{s:'ending'});
 
-window.__S=null;const S={moved:{},gCount:0,free:[],i:0,players:[],me:null,gift:{},wins:{A:0,B:0},last:null,ans:{},taps:{},bp:0,bh:null,lock:false,snd:true,elig:[],item:{},use:{},sel:[],gMode:false,log:[],hl:{},note:{},fin:null,pb:false};
+window.__S=null;const S={view:null,moved:{},gCount:0,free:[],i:0,players:[],me:null,gift:{},wins:{A:0,B:0},last:null,ans:{},taps:{},bp:0,bh:null,lock:false,snd:true,elig:[],item:{},use:{},sel:[],gMode:false,log:[],hl:{},note:{},fin:null,pb:false};
 window.__S=S;let T=[];const later=(f,ms)=>T.push(setTimeout(f,ms)),every=(f,ms)=>T.push(setInterval(f,ms));
 const clearT=()=>{T.forEach(t=>{clearTimeout(t);clearInterval(t)});T=[];stopMusic()};
 const cur=()=>FLOW[S.i], R=()=>ROUNDS[cur().r];
@@ -308,7 +309,7 @@ const allNums=()=>[...S.players.map(p=>S.gift[p.id]),...S.free].filter(Boolean);
 const N=()=>S.players.length;
 const rankOf=id=>[...S.players].sort((a,b)=>b.pts-a.pts).findIndex(p=>p.id===id)+1;
 /* 밸런스: 한 라운드 아이템은 인원의 약 17%(30명→5명), 비밀 카드 약 15%, FINAL은 상위 1/3 */
-const CAP=()=>Math.max(1,Math.min(5,N())),FINCAP=()=>Math.max(3,Math.ceil(N()/3)),GR=()=>Math.max(1,Math.floor(N()/15)),SA=()=>Math.max(1,Math.floor(N()/10));
+const CAP=()=>Math.max(1,Math.min(7,N())),FINCAP=()=>Math.max(3,Math.ceil(N()/3)),GR=()=>Math.max(1,Math.floor(N()/15)),SA=()=>Math.max(1,Math.floor(N()/10));
 const CHOICE={id:'choice',ic:'🎁',t:'CHOOSE',ko:'직접 선택',en:'Choose STEAL or SHIELD!',kr:'STEAL(가져오기) 또는 SHIELD(지키기)를 직접 고르세요!'};
 const itemById=x=>x==='choice'?CHOICE:ITEMS.find(it=>it.id===x);
 /* 라운드별 아이템 대상: 첫 썰매 레이스=6~10등, 두 번째 썰매 레이스=10~15등, 13번=정답자 중 랜덤, 나머지=가장 빠른 5명 · 10번부터는 STEAL/SHIELD 직접 선택 */
@@ -376,7 +377,7 @@ function fit(){const st=$('stage');const sc=innerWidth<700&&!!scr.querySelector(
  const pn=$('phone');if(pn.clientHeight){ph.style.transform='none';ph.style.width='100%';ph.style.left='0';const q=Math.min(1,pn.clientHeight/ph.scrollHeight);ph.style.transform=`scale(${q})`;ph.style.width=(100/q)+'%';ph.style.left=((1-1/q)*50)+'%'}}
 const label=c=>c.r!=null?`ROUND ${c.r+1} / ${ROUNDS.length}`:({lobby:'입장 대기',howto:'HOW TO PLAY',deal:'선물 배정',roles:'비밀 카드',fintro:'FINAL',pick:'FINAL',resolve:'FINAL',ending:'MERRY CHRISTMAS'}[c.s]);
 function head(){$('rnd').textContent=label(cur());$('sA').textContent=`TEAM A · ${S.wins.A}승`;$('sB').textContent=`TEAM B · ${S.wins.B}승`}
-function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';const q=$('qrc');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}phone();fit();$('bNext').disabled=c.s==='ending';$('bPrev').hidden=c.s!=='howto';$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
+function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';const q=$('qrc');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}phone();fit();$('bNext').disabled=c.s==='ending'&&S.view==null;$('bPrev').hidden=S.i<=0;if(S.view!=null)scr.insertAdjacentHTML('afterbegin','<div class="viewban">👀 VIEW ONLY · 이미 진행된 화면이에요 · [다음 ▶]으로 돌아가요</div>');$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
 const JI=(z)=>`<svg class="jesus" viewBox="0 0 100 100" width="${z}" height="${z}" aria-label="Jesus with a Santa hat"><circle cx="50" cy="58" r="40" fill="#f6c445" opacity=".25"/><path d="M22 60c0-20 12-32 28-32s28 12 28 32v22c-6 6-12 8-14 8H36c-2 0-8-2-14-8z" fill="#6b3f1f"/><ellipse cx="50" cy="56" rx="19" ry="22" fill="#f1c9a0"/><path d="M31 62c2 14 10 22 19 22s17-8 19-22c-4 6-10 8-19 8s-15-2-19-8z" fill="#7a4a24"/><path d="M42 70q8 4 16 0" stroke="#5a3418" stroke-width="2" fill="none"/><circle cx="43" cy="55" r="2.4" fill="#3a2410"/><circle cx="57" cy="55" r="2.4" fill="#3a2410"/><path d="M45 63q5 3 10 0" stroke="#3a2410" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M26 40C30 18 52 6 74 16c6 3 10 8 12 14l-8 4c-4-8-14-12-24-10-12 2-20 10-22 22z" fill="#e5383b"/><rect x="24" y="36" width="54" height="10" rx="5" fill="#fff"/><circle cx="84" cy="34" r="7" fill="#fff"/></svg>`;
 const QRM=(()=>{const n=25,m=[];const fin=(x,y)=>{for(const[a,b]of[[0,0],[n-7,0],[0,n-7]]){const u=x-a,v=y-b;if(u>=0&&u<7&&v>=0&&v<7)return(u===0||u===6||v===0||v===6||(u>1&&u<5&&v>1&&v<5))?1:0;if(u>=-1&&u<8&&v>=-1&&v<8)return 0}return-1};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=fin(x,y);if(f===1||(f===-1&&Math.random()<.48))m.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}return`<svg viewBox="0 0 ${n} ${n}" fill="#0a1430" shape-rendering="crispEdges" aria-hidden="true">${m.join('')}</svg>`})();
 /* 선물 번호표: 사람 자리는 고정, 번호만 바뀌어요 */
@@ -445,7 +446,7 @@ function ilist(){return S.elig.map((id,i)=>{const p=byId(id),it=S.item[id],u=S.u
  return `<span class="${u||(it&&it.auto&&S.revealed)?'ok':''}">${i+1}. ${esc(p.name)} ${it&&S.revealed?`${it.ic} ${it.t}`:''} · ${st}</span>`}).join('')||'<span>대상 없음</span>'}
 
 /* ===== 단계 시작 ===== */
-function enter(){const c=cur();S.lock=false;S.cpick=null;S.gMode=false;S.fin=null;S.pb=false;if(c.s!=='resolve'){S.hl={};S.moved={}}draw();
+function enter(){for(const k in H)if(+k>=S.i)delete H[k];H[S.i]={entry:snapS()};HEAD=S.i;S.intr=false;S.view=null;const c=cur();S.lock=false;S.cpick=null;S.gMode=false;S.fin=null;S.pb=false;if(c.s!=='resolve'){S.hl={};S.moved={}}draw();
  if(c.s==='lobby'){music();return}
  if(c.s==='deal'){deal();SFX.fan();draw();confetti();return}
  if(c.s==='roles'){SFX.whoosh();const pool=shuffle(S.players.filter(p=>p.id!==S.me));const m=me();if(m)m.role='grinch';else if(pool[0])pool.shift().role='grinch';pool.slice(0,GR()-1).forEach(p=>p.role='grinch');pool.slice(Math.max(0,GR()-1),Math.max(0,GR()-1)+SA()).forEach(p=>p.role='santa');S.players.forEach(p=>p.used=false);phone();return}
@@ -461,11 +462,11 @@ function enter(){const c=cur();S.lock=false;S.cpick=null;S.gMode=false;S.fin=nul
  if(c.s==='ending'){SFX.fan();confetti();later(confetti,1200);$('bAgain').onclick=()=>{clearT();S.i=0;S.wins={A:0,B:0};S.gift={};S.free=[];S.players.forEach(p=>{p.pts=0;p.role=null});enter()}}
 }
 /* 리더의 [다음 ▶]/Space/→ 는 언제나 강제로 넘어가요: 진행 중인 단계는 즉시 마무리 */
-function next(){const c=cur();if(c.s==='ending')return;
+function next(){if(S.view!=null){const j=S.view+1;if(j<HEAD)return navTo(j);if(j===HEAD)return navTo(HEAD);S.view=null;return go()}const c=cur();if(c.s==='ending')return;if(S.fin&&['quiz','tap','items','pick'].includes(c.s))S.intr=true;
  const f=S.fin;S.fin=null;clearT();if(f&&f()==='stay')return;
  if(c.s==='bomb'&&S.bp<3)return nextBomb();
  go()}
-function go(){clearT();S.fin=null;S.i++;enter()}
+function go(){clearT();S.fin=null;recExit();S.i++;enter()}
 
 function countdown(sec,onEnd){let t=sec;const set=()=>{const ring=$('ring');if(ring){ring.textContent=t;ring.style.background=`conic-gradient(var(--gold) ${t/sec*360}deg,#ffffff1a 0)`}};set();
  const id=setInterval(()=>{t--;if(t>=0){set();if(t<=3)SFX.tick()}if(t<=0){clearInterval(id);onEnd()}},1000);T.push(id)}
@@ -504,7 +505,7 @@ function finishTap(){if(S.tDone)return;S.tDone=true;S.fin=null;updTap();const al
 
 /* ----- 아이템 룰렛 ----- */
 function runItems(){const L=S.last||{};S.elig=(L.E||[]).filter(id=>byId(id));const CH=CHOOSE(cur().r+1);S.item={};S.use={};S.sel=[];S.revealed=false;S.note={};
- S.elig.forEach(id=>{S.item[id]=CH?CHOICE:drawItem()});
+ {const sh=shuffle(S.elig),ns=sh.length>=7?(Math.random()<.5?4:5):Math.ceil(sh.length*.65);sh.forEach((id,i)=>{S.item[id]=CH?CHOICE:itemById(i<ns?'steal':'shield')})}
  draw();SFX.roll();const iw=$('iw');if(iw)iw.classList.add('spin');
  S.fin=()=>{finishItems()};
  later(()=>{S.revealed=true;const iw=$('iw');if(iw)iw.classList.remove('spin');SFX.ding();const il=$('ilist');if(il)il.innerHTML=ilist();phone();fit();
@@ -624,14 +625,14 @@ function grinch(m,n){S.gMode=false;S.sel=[];m.used=true;S.note={};S.moved={};con
 function joinURL(){return location.origin+location.pathname+'?room='+ROOM}
 /* 행동: 리더 화면에서는 바로 처리, 참가자 휴대폰에서는 Firebase로 전송 */
 function act(t,d){if(PLAY){if(!S.me)return;rref('act').push({pid:S.me,t,...d});optimistic(t,d);phone();return}if(S.me)handleAct(S.me,t,d)}
-function handleAct(pid,t,d){const c=cur(),m=byId(pid);if(!m)return;
+function handleAct(pid,t,d){if(S.view!=null)return;const c=cur(),m=byId(pid);if(!m)return;
  if(t==='ans')return answer(pid,d.i,Date.now()-S.qt0);
  if(t==='use')return decide(pid,!!d.use,d.c||[],d.k);
  if(t==='pick'){if(c.s!=='pick'||!S.elig.includes(pid)||S.use[pid])return;S.use[pid]={use:!!d.use&&!!(d.c||[]).length,c:(d.c||[]).slice(0,1),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();phone();S.chk&&S.chk();return}
  if(t==='bomb'){if(c.s==='bomb'&&S.bh===pid&&!S.bDone){S.bChoice=d.n;phone()}return}
  if(t==='grinch'){if(m.role==='grinch'&&!m.used&&!['lobby','howto','deal','roles','ending'].includes(c.s))grinch(m,d.n)}}
 let pubT=null,pubLast=0;
-function pub(){if(!LIVE||PLAY)return;const now=Date.now();if(pubT)return;const w=Math.max(0,220-(now-pubLast));pubT=setTimeout(()=>{pubT=null;pubLast=Date.now();try{rref('st').set(snap())}catch(e){}},w)}
+function pub(){if(!LIVE||PLAY||S.view!=null)return;const now=Date.now();if(pubT)return;const w=Math.max(0,220-(now-pubLast));pubT=setTimeout(()=>{pubT=null;pubLast=Date.now();try{rref('st').set(snap())}catch(e){}},w)}
 function snap(){const c=cur(),L=S.last;const o={i:S.i,players:S.players.map(p=>({id:p.id,no:p.no,name:p.name,team:p.team,pts:p.pts,role:p.role||'',used:!!p.used,gain:p.gain||0})),
  gift:S.gift,free:S.free,wins:S.wins,ans:Object.fromEntries(Object.entries(S.ans||{}).map(([k,v])=>[k,v.i])),elig:S.elig,
  item:Object.fromEntries(Object.entries(S.item||{}).map(([k,v])=>[k,v.id])),use:Object.fromEntries(Object.entries(S.use||{}).map(([k,v])=>[k,{use:!!v.use,c:v.c||[]}])),
@@ -660,7 +661,7 @@ function initPlay(){if(LIVE)rref('closed').on('value',x=>{if(x.val()){S.closed=t
 function initHost(){setTimeout(()=>{const c=$('roomChip');if(c){c.hidden=false;c.textContent='ROOM '+ROOM}},0);$('phoneWrap').hidden=true;document.querySelector('.wrap').style.gridTemplateColumns='minmax(0,1fr)';let saved=null;try{saved=JSON.parse(localStorage.getItem('gc_host')||'null')}catch(e){}
  ROOM=saved&&Date.now()-saved.t<6*3600e3?saved.c:Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
  try{localStorage.setItem('gc_host',JSON.stringify({c:ROOM,t:Date.now()}))}catch(e){}
- rref('players').on('child_added',x=>{const v=x.val()||{};if(byId(x.key))return;const nm=String(v.name||'Guest').slice(0,12),early=['lobby','howto'].includes(cur().s);
+ rref('players').on('child_added',x=>{const v=x.val()||{};if(byId(x.key))return;const nm=String(v.name||'Guest').slice(0,12),early=['lobby','howto'].includes(FLOW[S.view!=null?HEAD:S.i].s);
   const ex=!early&&S.players.find(p=>!p.bot&&p.name.toLowerCase()===nm.toLowerCase());
   if(ex){rref('alias/'+x.key).set(ex.id);return}
   if(early){join(nm,false,x.key,false);return}
@@ -675,7 +676,19 @@ $('bQR').onclick=()=>{const ov=$('ov');if(ov.classList.contains('on')&&ov.datase
  ov.dataset.qr=1;ov.innerHTML=LIVE?`<div class="qrbox pop"><h2 class="mid">📱 Join or rejoin anytime</h2><p class="sub">언제든 입장 · 다시 들어올 땐 <b class="gold">같은 이름</b>으로</p><div class="qr" id="qrov"></div><p class="mid">ROOM <b class="gold" style="font-size:1.4em">${ROOM}</b></p><p class="sub" style="font-size:15px;word-break:break-all">${esc(joinURL())}</p><p class="sub" style="font-size:14px">화면을 누르면 닫혀요 · Tap to close</p></div>`:'<div class="qrbox"><h2 class="mid">데모 모드</h2><p class="sub">GitHub 주소에서 열면 실제 QR이 보여요</p></div>';
  ov.className='on';const q=$('qrov');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:260,height:260,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}};
 $('ov').addEventListener('click',()=>{if($('ov').dataset.qr){$('ov').className='';$('ov').dataset.qr=''}});
-function prev(){if(cur().s!=='howto')return;clearT();S.i--;enter()}
+function prev(){if(S.view!=null)return navTo(S.view-1);if(S.i<=0)return;const c=cur(),f=S.fin;S.fin=null;clearT();
+ if(f){if(['quiz','tap','items','pick'].includes(c.s))S.intr=true;f()}clearT();recExit();navTo(S.i-1)}
+/* ===== 되돌아보기: 진행된 화면은 보기만, 건너뛴 게임은 다시 진행 ===== */
+const H={};let HEAD=0;
+const SK=['players','gift','free','wins','last','ans','taps','elig','item','use','revealed','note','moved','hl','log','bh','bDone','bChoice','qDone','tDone','gCount','bp','tapOn'];
+function snapS(){const o={};for(const k of SK)o[k]=S[k];try{return structuredClone(o)}catch(e){return JSON.parse(JSON.stringify(o))}}
+function loadS(o){let c;try{c=structuredClone(o)}catch(e){c=JSON.parse(JSON.stringify(o))}for(const k of SK)S[k]=c[k];S.tapOn=false}
+function recExit(){const h=H[S.i];if(!h)return;const s=cur().s;h.exit=snapS();
+ const act=s==='quiz'?Object.keys(S.ans||{}).length>0:s==='tap'?Object.values(S.taps||{}).some(v=>v>0):['items','pick'].includes(s)?Object.keys(S.use||{}).length>0:true;
+ h.played=!['quiz','tap','items','pick'].includes(s)||!S.intr||act}
+function navTo(j){if(j<0)return;const h=H[j];if(!h)return;clearT();
+ if(h.played!==false&&h.exit){loadS(h.exit);S.i=j;S.view=j;draw();return}
+ loadS(h.entry);S.i=j;enter();const ov=$('ov');ov.dataset.qr='';ov.innerHTML='<div class="qrbox pop"><h2 class="mid">🔁 Replaying this round</h2><p class="sub">건너뛴 게임을 다시 진행해요</p></div>';ov.className='on';setTimeout(()=>{if(!ov.dataset.qr)ov.className=''},1600)}
 $('bPrev').onclick=()=>{ac();prev()};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '||e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();ac();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}else if(e.key==='f'||e.key==='F')$('bFs').click();else if(e.key==='m'||e.key==='M')$('bSnd').click()});
 $('bSnd').onclick=()=>{S.snd=!S.snd;$('bSnd').innerHTML=(S.snd?'🔊':'🔇')+'<span class="tx"> 소리</span>';if(!S.snd)stopMusic()};
