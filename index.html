@@ -237,16 +237,16 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* ===== 라운드 설정 (여기서 문제·순서를 바꿔요) ===== */
 const ROUNDS=[
- {type:'quiz',q:'Jesus was born in Bethlehem.',k:'예수님은 베들레헴에서 태어나셨다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:0,ref:'Luke 2:4-7'},
+ {type:'quiz',q:'Where was Jesus born?',k:'예수님이 태어나신 곳은?',opts:['Nazareth','Bethlehem','Jerusalem','Galilee'],okr:['나사렛','베들레헴','예루살렘','갈릴리'],a:1,ref:'Luke 2:4-7'},
  {type:'quiz',q:'Who first told the shepherds that Jesus was born?',k:'목자들에게 예수님의 탄생을 처음 알린 것은?',opts:['An angel','Wise men','King Herod','The innkeeper'],okr:['천사','동방박사','헤롯 왕','여관 주인'],a:0,ref:'Luke 2:8-11'},
- {type:'quiz',q:'Mary and Joseph traveled from Nazareth to Bethlehem.',k:'마리아와 요셉은 나사렛에서 베들레헴으로 갔다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:0,ref:'Luke 2:4'},
+ {type:'quiz',q:'From which town did Mary and Joseph travel to Bethlehem?',k:'마리아와 요셉은 어느 마을에서 베들레헴으로 갔을까?',opts:['Jericho','Capernaum','Nazareth','Egypt'],okr:['여리고','가버나움','나사렛','애굽'],a:2,ref:'Luke 2:4'},
  {type:'tap',title:'SLEIGH RACE',kr:'썰매 레이스 · 10초 연타!'},
  {type:'quiz',q:'Where did Mary lay baby Jesus?',k:'마리아는 아기 예수님을 어디에 누였나요?',opts:['A crib','A manger','A basket','A boat'],okr:['아기 침대','구유','바구니','배'],a:1,ref:'Luke 2:7'},
  {type:'quiz',q:'What does the name "Immanuel" mean?',k:'"임마누엘"의 뜻은?',opts:['God with us','King of kings','Prince of Peace','Light of the world'],okr:['하나님이 우리와 함께','왕의 왕','평강의 왕','세상의 빛'],a:0,ref:'Matthew 1:23'},
- {type:'quiz',q:'The wise men followed a star to find Jesus.',k:'동방박사들은 별을 따라 예수님을 찾아왔다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:0,ref:'Matthew 2:2, 9'},
+ {type:'quiz',q:'What did the wise men follow to find Jesus?',k:'동방박사들은 무엇을 따라 예수님을 찾아왔을까?',opts:['An angel','A river','A star','A map'],okr:['천사','강','별','지도'],a:2,ref:'Matthew 2:2, 9'},
  {type:'quiz',q:'Which gift did the wise men NOT bring?',k:'동방박사들이 가져오지 않은 선물은?',opts:['Gold','Frankincense','Silver','Myrrh'],okr:['황금','유향','은','몰약'],a:2,ref:'Matthew 2:11'},
  {type:'tap',title:'SLEIGH RACE II',kr:'썰매 레이스 2 · 마지막 연타!'},
- {type:'quiz',q:'The Bible says there were exactly three wise men.',k:'성경은 동방박사가 정확히 세 명이었다고 말한다.',opts:['O  True','X  False'],okr:['맞다','아니다'],a:1,ref:'Matthew 2:1-11 · 선물이 세 가지일 뿐 인원 수는 기록되지 않았어요'},
+ {type:'quiz',q:'How many wise men does the Bible say came to Jesus?',k:'성경은 동방박사가 몇 명이었다고 말할까?',opts:['Three','Two','Twelve','The Bible doesn\'t say'],okr:['세 명','두 명','열두 명','기록되어 있지 않다'],a:3,ref:'Matthew 2:1-11 · 선물이 세 가지일 뿐 인원 수는 기록되지 않았어요'},
  {type:'quiz',q:'Which king wanted to harm baby Jesus?',k:'아기 예수님을 해치려 한 왕은?',opts:['Herod','Pharaoh','Saul','Nebuchadnezzar'],okr:['헤롯','바로','사울','느부갓네살'],a:0,ref:'Matthew 2:13'},
  {type:'quiz',q:'The angels sang, "Glory to God in the ___!"',k:'천사들의 찬양: "지극히 높은 곳에서는 하나님께 ___"',opts:['highest','heavens','temple','morning'],okr:['영광','하늘','성전','아침'],a:0,ref:'Luke 2:14'},
  {type:'quiz',q:'Who was engaged to Mary?',k:'마리아와 약혼한 사람은?',opts:['Zechariah','Joseph','Simeon','John'],okr:['사가랴','요셉','시므온','요한'],a:1,ref:'Matthew 1:18'},
@@ -291,8 +291,8 @@ const rankOf=id=>[...S.players].sort((a,b)=>b.pts-a.pts).findIndex(p=>p.id===id)
 const CAP=()=>Math.max(1,Math.min(5,N())),FINCAP=()=>Math.max(3,Math.ceil(N()/3)),GR=()=>Math.max(1,Math.floor(N()/15)),SA=()=>Math.max(1,Math.floor(N()/10));
 const CHOICE={id:'choice',ic:'🎁',t:'CHOOSE',ko:'직접 선택',en:'Choose STEAL or SHIELD!',kr:'STEAL(가져오기) 또는 SHIELD(지키기)를 직접 고르세요!'};
 const itemById=x=>x==='choice'?CHOICE:ITEMS.find(it=>it.id===x);
-/* 라운드별 아이템 대상: 4번=6~10번째, 8번=10~15번째, 13번=정답자 중 랜덤, 나머지=가장 빠른 5명 · 10번부터는 STEAL/SHIELD 직접 선택 */
-const RULE=n=>n===4?{k:'range',a:6,b:10}:n===8?{k:'range',a:10,b:15}:n===13?{k:'rand'}:{k:'fast'};
+/* 라운드별 아이템 대상: 첫 썰매 레이스=6~10등, 두 번째 썰매 레이스=10~15등, 13번=정답자 중 랜덤, 나머지=가장 빠른 5명 · 10번부터는 STEAL/SHIELD 직접 선택 */
+const RULE=n=>{const r=ROUNDS[n-1];if(r&&r.type==='tap'){const t=ROUNDS.slice(0,n).filter(x=>x.type==='tap').length;return t===1?{k:'range',a:6,b:10}:{k:'range',a:10,b:15}}return n===13?{k:'rand'}:{k:'fast'}};
 const CHOOSE=n=>n>=10;
 const pickElig=(W,n)=>{const r=RULE(n);let l=r.k==='range'?W.slice(r.a-1,r.b):r.k==='rand'?shuffle(W).slice(0,CAP()):W.slice(0,CAP());if(!l.length)l=W.slice(0,CAP());return l.map(p=>p.id)};
 const ruleTxt=n=>{const r=RULE(n),ch=CHOOSE(n);return r.k==='range'?{en:`🎁 BONUS! Ranks <b class="gold">${r.a}–${r.b}</b> win an item`,ko:`보너스! <b class="gold">${r.a}~${r.b}등</b>이 아이템`,ch}:r.k==='rand'?{en:`🍀 LUCKY DRAW! <b class="gold">${CAP()} random</b> winners get an item`,ko:`럭키 드로우! 맞힌 사람 중 <b class="gold">랜덤 ${CAP()}명</b>이 아이템`,ch}:{en:`The <b class="gold">${CAP()} fastest</b> win an item`,ko:`가장 빠른 <b class="gold">${CAP()}명</b>이 아이템`,ch}};
