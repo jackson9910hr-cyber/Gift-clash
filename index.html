@@ -98,14 +98,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <button class="ghost" id="bPh" type="button">📱<span class="tx"> 미리보기</span></button>
   <button class="ghost" id="bQR" type="button">🔳<span class="tx"> QR 입장</span></button>
   <span class="hint" id="hint">Space / → 다음 · ← 이전</span>
-  <button class="ghost" id="bPrev" type="button" hidden>◀ 이전</button>
+  <button id="bPrev" type="button">◀ 이전</button>
   <button id="bNext" type="button">다음 ▶</button>
 </footer>
 <style>
 .ctrl{position:relative;flex:none;z-index:4;display:flex;gap:8px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#060d22ee;border-top:1px solid #ffffff1a}
 .hint{color:var(--mute);font-size:14px;margin-left:auto}
 button,.chip,.rnd,.logo{white-space:nowrap}
-@media(max-width:600px){.tx{display:none}.hint{display:none}.ctrl .ghost{padding:8px 10px;font-size:14px}#bNext{margin-left:auto;padding:8px 18px;font-size:18px}}
+@media(max-width:600px){.tx{display:none}.hint{display:none}.ctrl .ghost{padding:8px 10px;font-size:14px}#bNext{padding:8px 18px;font-size:18px}#bPrev{margin-left:auto;padding:8px 14px;font-size:16px}}
 #bNext{background:var(--gold);color:#1b1300;padding:10px 28px;font-family:Fredoka;font-weight:700;font-size:20px}
 #bNext:disabled{opacity:.35;cursor:not-allowed}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px auto 0;max-width:1000px}
@@ -155,6 +155,8 @@ button,.chip,.rnd,.logo{white-space:nowrap}
 .pbtn:disabled{opacity:.4}
 .viewban{display:inline-block;background:#2f6fe0;color:#fff;border-radius:99px;padding:6px 18px;font-size:18px;margin-bottom:12px}
 #phoneWrap[hidden]{display:none!important}
+.ng button.lk{opacity:.45;background:#0004!important;color:#fff!important;border-style:dashed!important}
+.rejban{background:#ff5d5d;color:#fff;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;margin-bottom:8px;box-shadow:0 4px 14px #0006}.rejban .ko{opacity:.95}
 .qrbox{background:var(--card);border:3px solid var(--gold);border-radius:28px;padding:24px 30px;text-align:center;max-width:520px;cursor:pointer}.qrbox .qr{width:min(300px,60vw)}
 .expl{max-width:1000px;margin:14px auto 0;background:#ffffff12;border:2px solid var(--gold);border-radius:20px;padding:14px 20px;text-align:left}.expl .hen{font-size:clamp(18px,2vw,26px)}.expl .sub{margin-top:6px}
 .gt.win{background:linear-gradient(160deg,#ffe27a,#f6c445)!important;color:#1b1300;border:4px solid #fff!important;box-shadow:0 0 0 4px #1fa463,0 0 28px #f6c445;transform:scale(1.08);z-index:2;animation:pop .6s}
@@ -176,7 +178,7 @@ button,.chip,.rnd,.logo{white-space:nowrap}
 .ng button.mine{opacity:1!important;background:var(--gold)!important;color:#1b1300!important;outline:3px solid #fff}
 .mb em{font-style:normal;color:var(--gold);font-size:12px}.mb span.me em{color:#1b1300}
 
-#bPrev{padding:10px 20px;font-family:Fredoka;font-weight:700;font-size:18px}
+#bPrev{padding:12px 22px;font-family:Fredoka;font-weight:700;font-size:20px;background:#2b3a66;color:#fff;border:2px solid #ffffff55}#bPrev:disabled{opacity:.35;cursor:default}
 body.play .top,body.play #stage,body.play .ctrl,body.play .pcap{display:none!important}
 body.play .wrap{display:block;padding:0}body.play #phoneWrap{display:flex!important;position:fixed;inset:0;z-index:20;padding:0;background:none}
 body.play #phone{border:0;border-radius:0;max-height:none;width:100%;height:100%;box-shadow:none}
@@ -296,7 +298,7 @@ ROUNDS.forEach((r,i)=>{FLOW.push({s:'intro',r:i});
  if(r.type==='bomb')FLOW.push({s:'bomb',r:i});});
 FLOW.push({s:'fintro'},{s:'pick',fin:true},{s:'resolve',fin:true},{s:'ending'});
 
-window.__S=null;const S={view:null,moved:{},gCount:0,free:[],i:0,players:[],me:null,gift:{},wins:{A:0,B:0},last:null,ans:{},taps:{},bp:0,bh:null,lock:false,snd:true,elig:[],item:{},use:{},sel:[],gMode:false,log:[],hl:{},note:{},fin:null,pb:false};
+window.__S=null;const S={view:null,rej:{},moved:{},gCount:0,free:[],i:0,players:[],me:null,gift:{},wins:{A:0,B:0},last:null,ans:{},taps:{},bp:0,bh:null,lock:false,snd:true,elig:[],item:{},use:{},sel:[],gMode:false,log:[],hl:{},note:{},fin:null,pb:false};
 window.__S=S;let T=[];const later=(f,ms)=>T.push(setTimeout(f,ms)),every=(f,ms)=>T.push(setInterval(f,ms));
 const clearT=()=>{T.forEach(t=>{clearTimeout(t);clearInterval(t)});T=[];stopMusic()};
 const cur=()=>FLOW[S.i], R=()=>ROUNDS[cur().r];
@@ -305,6 +307,9 @@ const me=()=>S.players.find(p=>p.id===S.me);
 const byId=id=>S.players.find(p=>p.id===id);
 const holder=n=>S.players.find(p=>S.gift[p.id]===n);
 const GN=()=>Math.max(N(),S.gCount||0);
+const isStl=id=>cur().s==='pick'||S.item[id]?.id==='steal';
+const claimOf=(n,me)=>{for(const id of S.elig||[]){const u=S.use[id];if(id===me||!u||!u.use||!isStl(id))continue;const p=byId(id);if(!p)continue;if((u.c||[])[0]===n)return{by:p,k:'take'};if(S.gift[id]===n)return{by:p,k:'move'}}return null};
+const freeNums=me=>allNums().filter(n=>n!==S.gift[me]&&!claimOf(n,me));
 const allNums=()=>[...S.players.map(p=>S.gift[p.id]),...S.free].filter(Boolean);
 const N=()=>S.players.length;
 const rankOf=id=>[...S.players].sort((a,b)=>b.pts-a.pts).findIndex(p=>p.id===id)+1;
@@ -377,7 +382,7 @@ function fit(){const st=$('stage');const sc=innerWidth<700&&!!scr.querySelector(
  const pn=$('phone');if(pn.clientHeight){ph.style.transform='none';ph.style.width='100%';ph.style.left='0';const q=Math.min(1,pn.clientHeight/ph.scrollHeight);ph.style.transform=`scale(${q})`;ph.style.width=(100/q)+'%';ph.style.left=((1-1/q)*50)+'%'}}
 const label=c=>c.r!=null?`ROUND ${c.r+1} / ${ROUNDS.length}`:({lobby:'입장 대기',howto:'HOW TO PLAY',deal:'선물 배정',roles:'비밀 카드',fintro:'FINAL',pick:'FINAL',resolve:'FINAL',ending:'MERRY CHRISTMAS'}[c.s]);
 function head(){$('rnd').textContent=label(cur());$('sA').textContent=`TEAM A · ${S.wins.A}승`;$('sB').textContent=`TEAM B · ${S.wins.B}승`}
-function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';const q=$('qrc');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}phone();fit();$('bNext').disabled=c.s==='ending'&&S.view==null;$('bPrev').hidden=S.i<=0;if(S.view!=null)scr.insertAdjacentHTML('afterbegin','<div class="viewban">👀 VIEW ONLY · 이미 진행된 화면이에요 · [다음 ▶]으로 돌아가요</div>');$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
+function draw(){head();const c=cur(),f=V[c.s];scr.innerHTML=f?f(c):'';const q=$('qrc');if(q&&window.QRCode){try{new QRCode(q,{text:joinURL(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}phone();fit();$('bNext').disabled=c.s==='ending'&&S.view==null;$('bPrev').disabled=S.view!=null?S.view<=0:S.i<=0;if(S.view!=null)scr.insertAdjacentHTML('afterbegin','<div class="viewban">👀 VIEW ONLY · 이미 진행된 화면이에요 · [다음 ▶]으로 돌아가요</div>');$('bNext').textContent=c.s==='lobby'?'게임 시작 ▶':'다음 ▶'}
 const JI=(z)=>`<svg class="jesus" viewBox="0 0 100 100" width="${z}" height="${z}" aria-label="Jesus with a Santa hat"><circle cx="50" cy="58" r="40" fill="#f6c445" opacity=".25"/><path d="M22 60c0-20 12-32 28-32s28 12 28 32v22c-6 6-12 8-14 8H36c-2 0-8-2-14-8z" fill="#6b3f1f"/><ellipse cx="50" cy="56" rx="19" ry="22" fill="#f1c9a0"/><path d="M31 62c2 14 10 22 19 22s17-8 19-22c-4 6-10 8-19 8s-15-2-19-8z" fill="#7a4a24"/><path d="M42 70q8 4 16 0" stroke="#5a3418" stroke-width="2" fill="none"/><circle cx="43" cy="55" r="2.4" fill="#3a2410"/><circle cx="57" cy="55" r="2.4" fill="#3a2410"/><path d="M45 63q5 3 10 0" stroke="#3a2410" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M26 40C30 18 52 6 74 16c6 3 10 8 12 14l-8 4c-4-8-14-12-24-10-12 2-20 10-22 22z" fill="#e5383b"/><rect x="24" y="36" width="54" height="10" rx="5" fill="#fff"/><circle cx="84" cy="34" r="7" fill="#fff"/></svg>`;
 const QRM=(()=>{const n=25,m=[];const fin=(x,y)=>{for(const[a,b]of[[0,0],[n-7,0],[0,n-7]]){const u=x-a,v=y-b;if(u>=0&&u<7&&v>=0&&v<7)return(u===0||u===6||v===0||v===6||(u>1&&u<5&&v>1&&v<5))?1:0;if(u>=-1&&u<8&&v>=-1&&v<8)return 0}return-1};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=fin(x,y);if(f===1||(f===-1&&Math.random()<.48))m.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}return`<svg viewBox="0 0 ${n} ${n}" fill="#0a1430" shape-rendering="crispEdges" aria-hidden="true">${m.join('')}</svg>`})();
 /* 선물 번호표: 사람 자리는 고정, 번호만 바뀌어요 */
@@ -504,24 +509,25 @@ function finishTap(){if(S.tDone)return;S.tDone=true;S.fin=null;updTap();const al
  S.last={win:null,mvp:all[0]||null,W:all,tap:true,E:pickElig(all,cur().r+1)};phone()}
 
 /* ----- 아이템 룰렛 ----- */
-function runItems(){const L=S.last||{};S.elig=(L.E||[]).filter(id=>byId(id));const TR=!!R().trend,CH=!TR&&CHOOSE(cur().r+1);S.item={};S.use={};S.sel=[];S.revealed=false;S.note={};
+function runItems(){const L=S.last||{};S.elig=(L.E||[]).filter(id=>byId(id));const TR=!!R().trend,CH=!TR&&CHOOSE(cur().r+1);S.item={};S.use={};S.rej={};S.sel=[];S.revealed=false;S.note={};
  {const sh=shuffle(S.elig),ns=sh.length>=7?(Math.random()<.5?4:5):Math.ceil(sh.length*.65);sh.forEach((id,i)=>{S.item[id]=CH?CHOICE:itemById(TR||i<ns?'steal':'shield')})}
  draw();SFX.roll();const iw=$('iw');if(iw)iw.classList.add('spin');
  S.fin=()=>{finishItems()};
  later(()=>{S.revealed=true;const iw=$('iw');if(iw)iw.classList.remove('spin');SFX.ding();const il=$('ilist');if(il)il.innerHTML=ilist();phone();fit();
   S.elig.filter(id=>byId(id)?.bot&&!S.item[id].auto).forEach(id=>later(()=>{decide(id,Math.random()<.85)},rnd(1500,9000)));
   checkItems();countdown(ISEC,()=>{finishItems();go()})},2600)}
+function rejClaim(id,n){const cl=claimOf(n,id);if(!cl)return false;S.rej[id]={n,by:cl.by.name,k:cl.k,t:Date.now()};if(id===S.me){SFX.buzz();phone()}else pub();return true}
 function decide(id,use,cc,k){if(cur().s!=='items'||S.use[id]||!S.revealed)return;let it=S.item[id];let c=[];
  if(it.id==='choice'&&use){const kk=k||(byId(id)?.bot?pick(['steal','shield']):null);if(!kk)return;it=S.item[id]=itemById(kk)}
- if(use&&it.id==='steal'){c=cc&&cc.length?cc.slice(0,1):byId(id)?.bot?shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,1):[];if(!c.length)return}
- S.use[id]={use,c,t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();if(id===S.me){SFX.pop();phone()}checkItems()}
+ if(use&&it.id==='steal'){c=cc&&cc.length?cc.slice(0,1):byId(id)?.bot?shuffle(freeNums(id)).slice(0,1):[];if(!c.length)return;if(rejClaim(id,c[0]))return}
+ delete S.rej[id];S.use[id]={use,c,t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();if(id===S.me){SFX.pop();phone()}checkItems()}
 function checkItems(){if(S.elig.every(id=>S.item[id].auto||S.use[id])){T.forEach(x=>{clearInterval(x);clearTimeout(x)});T=[];S.fin=()=>{finishItems()};later(()=>{finishItems();go()},900)}}
 function finishItems(){S.revealed=true;S.fin=null}
 
 /* ----- FINAL STEAL ----- */
-function runPick(){S.elig=[...S.players].sort((a,b)=>b.pts-a.pts).slice(0,FINCAP()).map(p=>p.id);S.item={};S.use={};S.sel=[];S.note={};
+function runPick(){S.elig=[...S.players].sort((a,b)=>b.pts-a.pts).slice(0,FINCAP()).map(p=>p.id);S.item={};S.use={};S.rej={};S.sel=[];S.note={};
  S.elig.forEach(id=>S.item[id]=ITEMS[0]);S.revealed=true;draw();music();
- S.elig.filter(id=>byId(id)?.bot).forEach(id=>later(()=>{if(cur().s!=='pick'||S.use[id])return;S.use[id]={use:true,c:shuffle(allNums().filter(n=>n!==S.gift[id])).slice(0,1),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();chk()},rnd(1500,12000)));
+ S.elig.filter(id=>byId(id)?.bot).forEach(id=>later(()=>{if(cur().s!=='pick'||S.use[id])return;{const c=shuffle(freeNums(id)).slice(0,1);S.use[id]={use:!!c.length,c,t:Date.now()}};const il=$('ilist');if(il)il.innerHTML=ilist();chk()},rnd(1500,12000)));
  const chk=()=>{if(S.elig.every(id=>S.use[id])){T.forEach(x=>{clearInterval(x);clearTimeout(x)});T=[];later(go,900)}};S.chk=chk;
  countdown(PSEC,go)}
 
@@ -534,8 +540,8 @@ function runResolve(){const c=cur();S.log=[];S.hl={};S.moved={};draw();const ste
  if(sh.length)steps.push(()=>{sh.forEach(p=>{shield.add(S.gift[p.id]);S.hl[p.id]='shd';S.note[p.id]=`🛡️ 쉴드 사용!<br>이번 라운드 #${S.gift[p.id]}은 안전해요`});S.log.unshift(`🛡️ 쉴드: ${sh.map(p=>`${esc(p.name)} #${S.gift[p.id]}`).join(', ')}`);SFX.ding()});
  st.forEach((p,ix)=>steps.push(()=>{const rk=ix+1,miss=[];
   for(const n of S.use[p.id].c){const v0=holder(n);const r=tryTake(p,n,locked,shield);if(r.ok){S.log.unshift(`${rk}. <b class="t${p.team}">${esc(p.name)}</b> 🎯 ${r.free?'🆓 남은 선물':esc(r.v.name)+'님의'} <b class="gold">#${n}</b> 획득 <span class="sub">(${r.free?'남은 선물로':esc(r.v.name)} → #${r.own})</span>${miss.length?`<br><span class="sub">${miss.join(' · ')}</span>`:''}`);SFX.ding();return}miss.push(r.why)}
-  S.note[p.id]=S.note[p.id]||`⏰ 늦었어요! Too late!<br>고른 선물을 다른 사람이 먼저 가져갔어요 · 내 선물 #${S.gift[p.id]} 유지`;
-  S.log.unshift(`${rk}. ${esc(p.name)} · ⏰ 늦어서 못 가져옴 → 내 선물 유지 <span class="sub">${miss.join(' · ')}</span>`);SFX.buzz()}));
+  S.note[p.id]=S.note[p.id]||`❌ Blocked! 못 가져왔어요<br>${miss.join(' · ')} · 내 선물 #${S.gift[p.id]} 유지`;
+  S.log.unshift(`${rk}. ${esc(p.name)} · ❌ 못 가져옴 → 내 선물 유지 <span class="sub">${miss.join(' · ')}</span>`);SFX.buzz()}));
  if(!steps.length)steps.push(()=>{S.log.unshift('이번 라운드는 선물 번호 변화가 없어요');SFX.pop()});
  let k=0;const render=()=>{const b=$('board'),l=$('log');if(b)b.outerHTML=board();if(l)l.innerHTML=S.log.map(x=>`<div>${x}</div>`).join('');phone();fit()};
  const done=()=>{const w=$('rwait');if(w)w.style.visibility='visible';if(c.fin)confetti()};
@@ -556,9 +562,10 @@ function nextBomb(){S.bp++;S.note={};S.hl={};const pool=S.players.filter(p=>p.id
 /* ===== 참가자 휴대폰 화면 ===== */
 const ph=$('ph'),pf=$('phone');
 function grid(max){const m=me();
- const cells=[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],w:p.id===m.id?'⭐ 나 (Me)':esc(p.name),mine:p.id===m.id})),...S.free.map(n=>({n,w:'🆓 남은 선물',f:1}))].sort((a,b)=>a.n-b.n);
- return `<div class="ng">${cells.map(({n,w,f,mine})=>{const i=S.sel.indexOf(n);return `<button type="button" data-n="${n}" class="${i>=0?'sel':''} ${f?'fr':''} ${mine?'mine':''}" ${mine?'disabled':''}><b>#${n}</b><small>${w}</small></button>`}).join('')}</div>`}
-function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
+ const CL=['items','pick'].includes(cur().s);const cells=[...S.players.filter(p=>S.gift[p.id]).map(p=>({n:S.gift[p.id],w:p.id===m.id?'⭐ 나 (Me)':esc(p.name),mine:p.id===m.id})),...S.free.map(n=>({n,w:'🆓 남은 선물',f:1}))].sort((a,b)=>a.n-b.n).map(x=>{const cl=CL&&!x.mine&&claimOf(x.n,m.id);return cl?{...x,lk:1,w:`🔒 ${esc(cl.by.name)}`}:x});
+ return `<div class="ng">${cells.map(({n,w,f,mine,lk})=>{const i=S.sel.indexOf(n);return `<button type="button" data-n="${n}" class="${i>=0?'sel':''} ${f?'fr':''} ${mine?'mine':''} ${lk?'lk':''}" ${mine||lk?'disabled':''}><b>#${n}</b><small>${w}</small></button>`}).join('')}</div>`}
+function rejBan(m){const r=S.rej?.[m.id];if(!r)return'';return `<div class="rejban pop">🙅 <b>#${r.n}</b> ${r.k==='take'?`was already stolen by <b>${esc(r.by)}</b>.`:`is already being moved by <b>${esc(r.by)}</b>'s STEAL.`} You can't take it — pick again 👇<br><span class="ko">${r.k==='take'?`<b>${esc(r.by)}</b>님이 이미 #${r.n}을 먼저 스틸했어요.`:`#${r.n}은 <b>${esc(r.by)}</b>님이 먼저 스틸을 써서 옮겨질 선물이에요.`} 가져올 수 없어요 · <b>다시 골라 주세요!</b></span></div>`}
+function phone(){pub();const m=me(),c=cur();if(m&&['items','pick'].includes(c.s)&&S.sel.length&&claimOf(S.sel[0],m.id))S.sel=[];pf.className=m?m.team:'';
  if(PLAY&&S.closed)return;
  if(!m&&PLAY&&S.me){ph.innerHTML=S.late?`<div style="font-size:70px;margin-top:40px">⏰</div><h2 class="f" style="font-size:28px">Entry closed</h2><p>The game is full or no gifts are left.<br>Rejoining? Enter the <b>same name</b> you used before.<br><span class="ko">입장이 마감됐어요 · 다시 들어오는 경우 처음과 <b>같은 이름</b>으로 입장하세요</span></p><button class="pbtn" type="button" id="bRetry">↺ Try again <small>다시 입력</small></button>`:`<div style="font-size:70px;margin-top:40px" class="pulse">🎁</div><h2 class="f" style="font-size:28px">Joining…</h2><p>Please wait<br><span class="ko">입장 중 · 잠시만 기다려 주세요</span></p>`;const rb=$('bRetry');if(rb)rb.onclick=()=>{try{sessionStorage.removeItem('gc_'+PLAY)}catch(e){}S.me=null;S.late=false;phone()};requestAnimationFrame(fit);return}
  if(!m){ph.innerHTML=`<div style="font-size:70px;margin-top:30px">🎁</div><h2 class="f" style="font-size:34px">GIFT CLASH</h2><p>Enter your name to join<br><span class="ko">이름을 입력하고 입장하세요</span></p>
@@ -587,14 +594,14 @@ function phone(){pub();const m=me(),c=cur();pf.className=m?m.team:'';
    if(!it)b=`<div style="font-size:80px;margin-top:40px">👀</div><p>No item this time<br><span class="ko">이번엔 아이템이 없어요 · 빠른 ${S.elig.length}명만 받아요</span></p>`;
    else if(!S.revealed)b=`<p style="margin-top:20px">Item Roulette! <span class="ko">아이템 룰렛!</span></p><div class="pspin">${ITEMS.map(x=>`<span>${x.ic}</span>`).join('')}</div><p>두구두구두구…</p>`;
    else if(it.id==='choice'&&!u&&S.cpick!=='steal')b=`<div class="role pop"><div style="font-size:60px">🎁</div><h2 class="f" style="font-size:28px">CHOOSE YOUR ITEM</h2><p style="margin:6px 0">Steal a gift, or protect yours!<br><span class="ko">선물을 가져올까요, 내 선물을 지킬까요?</span></p></div><button class="pbtn" type="button" id="bChS" style="font-size:22px;background:#fff">🎯 STEAL <small>가져오기</small></button><button class="pbtn" type="button" id="bChD" style="font-size:22px;background:#dff0ff">🛡️ SHIELD <small>지키기</small></button><button class="pbtn" type="button" id="bSkip" style="background:#0005;color:#fff">Skip <small>버리기</small></button>`;
-   else if(it.id==='choice'&&!u)b=`<p style="margin:0;font-size:15px">🎯 STEAL · Tap <b>one</b> gift to take!<br><span class="ko">가져올 선물 1개를 누르세요</span></p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bBack" style="flex:1;background:#0005;color:#fff">← Back <small>뒤로</small></button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 Use <small>사용하기</small></button></div>`;
+   else if(it.id==='choice'&&!u)b=`${rejBan(m)}<p style="margin:0;font-size:15px">🎯 STEAL · Tap <b>one</b> gift to take!<br><span class="ko">가져올 선물 1개를 누르세요 · 🔒 = 이미 다른 사람이 스틸</span></p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bBack" style="flex:1;background:#0005;color:#fff">← Back <small>뒤로</small></button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 Use <small>사용하기</small></button></div>`;
    else b=`<div class="role pop"><div style="font-size:70px">${it.ic}</div><h2 class="f" style="font-size:30px">${it.t} <small>${it.ko}</small></h2><p style="margin:6px 0">${it.en}<br>${it.kr}</p></div>`+
      (it.auto?`<p>✔ Applied <span class="ko">자동 적용됐어요</span></p>`:u?`<p style="font-size:20px">${u.use?(it.id==='steal'?`🎯 Target gift <span class="ko">노리는 선물</span><br>${u.c.map(n=>`#${n}`).join(' → ')}`:'🛡️ Shield on! <span class="ko">쉴드 사용!</span>'):'✖ Skipped <span class="ko">버렸어요 (소멸)</span>'}</p><p>Wait for the result<br><span class="ko">결과를 기다리세요</span></p>`:
-     it.id==='steal'?`<p style="margin:0;font-size:15px">Tap <b>one</b> gift to take — the faster, the better!<br><span class="ko">가져올 선물 1개를 누르세요 · 누가 먼저 가져가면 실패해요</span></p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">Skip <small>버리기</small></button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 Use <small>사용하기</small></button></div>`:
+     it.id==='steal'?`${rejBan(m)}<p style="margin:0;font-size:15px">Tap <b>one</b> gift to take — first come, first served!<br><span class="ko">가져올 선물 1개를 누르세요 · 🔒 = 이미 다른 사람이 스틸 (먼저 확정한 사람 우선)</span></p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">Skip <small>버리기</small></button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 Use <small>사용하기</small></button></div>`:
      `<p style="margin:0">Use it now? If not, it's gone.<br><span class="ko">지금 사용할까요? 안 쓰면 사라져요</span></p><div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">Skip <small>버리기</small></button><button class="pbtn" type="button" id="bUse" style="flex:1.4">🛡️ Use <small>사용하기</small></button></div>`)}
  else if(c.s==='pick'){const mine=S.elig.includes(m.id),u=S.use[m.id];
    b=!mine?`<div style="font-size:80px;margin-top:40px">👀</div><p>Top ${S.elig.length} players are choosing…<br><span class="ko">상위 ${S.elig.length}명이 고르는 중 · 내 선물 #${g}이 노려질 수도…</span></p>`:u?`<div style="font-size:70px;margin-top:30px">🎯</div><p style="font-size:20px">노리는 선물<br>${u.c.map(n=>`#${n}`).join(' → ')}</p><p>Wait for the result<br><span class="ko">결과를 기다리세요</span></p>`:
-   `<p style="margin:0;font-size:15px">🏁 FINAL · Tap <b>one</b> gift to take!<br><span class="ko">가져올 선물 1개를 누르세요 · 빨리 확정할수록 유리!</span></p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">Keep mine <small>지금 선물 유지</small></button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 Confirm <small>확정</small></button></div>`}
+   `${rejBan(m)}<p style="margin:0;font-size:15px">🏁 FINAL · Tap <b>one</b> gift to take!<br><span class="ko">가져올 선물 1개를 누르세요 · 🔒 = 이미 다른 사람이 스틸</span></p>${grid(1)}<div style="display:flex;gap:8px"><button class="pbtn" type="button" id="bSkip" style="flex:1;background:#0005;color:#fff">Keep mine <small>지금 선물 유지</small></button><button class="pbtn" type="button" id="bUse" style="flex:1.4" ${S.sel.length?'':'disabled'}>🎯 Confirm <small>확정</small></button></div>`}
  else if(c.s==='bomb'&&S.bh===m.id&&!S.bDone)b=S.bChoice?`<div class="bomb" style="font-size:100px">💣</div><h2 class="f" style="font-size:28px">#${S.bChoice}와 교환 예정!</h2>`:`<p style="margin:0">💣 Bomb! Tap a gift to swap</p>${grid(1)}<button class="pbtn" type="button" id="bOk" ${S.sel.length?'':'disabled'}>💣 이 선물과 교환 ${S.sel.map(n=>'#'+n).join('')}</button>`;
  else if(c.s==='resolve'||c.s==='bomb')b=`<p style="margin-top:24px">My gift number <span class="ko">지금 내 선물 번호</span></p><h2 class="f" style="font-size:80px">#${g}</h2>${S.note[m.id]?`<div class="role pop" style="font-size:20px">${S.note[m.id]}</div>`:`<p style="opacity:.85">No change 👍 <span class="ko">번호 변화 없음</span></p>`}`;
  else if(c.s==='ending')b=`<p style="margin-top:24px">🎄 MERRY CHRISTMAS</p><p>Your final gift <span class="ko">당신의 최종 선물</span></p><div class="emo f" style="font-size:120px;font-weight:700">#${g}</div><p>Take gift <b>#${g}</b> from the table and open it!<br><span class="ko">앞에서 #${g} 선물을 가져가 열어 보세요!</span><br>${rankOf(m.id)}위 · ${m.pts}점</p>`;
@@ -628,7 +635,7 @@ function act(t,d){if(PLAY){if(!S.me)return;rref('act').push({pid:S.me,t,...d});o
 function handleAct(pid,t,d){if(S.view!=null)return;const c=cur(),m=byId(pid);if(!m)return;
  if(t==='ans')return answer(pid,d.i,Date.now()-S.qt0);
  if(t==='use')return decide(pid,!!d.use,d.c||[],d.k);
- if(t==='pick'){if(c.s!=='pick'||!S.elig.includes(pid)||S.use[pid])return;S.use[pid]={use:!!d.use&&!!(d.c||[]).length,c:(d.c||[]).slice(0,1),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();phone();S.chk&&S.chk();return}
+ if(t==='pick'){if(c.s!=='pick'||!S.elig.includes(pid)||S.use[pid])return;if(d.use&&(d.c||[]).length&&rejClaim(pid,d.c[0]))return;delete S.rej[pid];S.use[pid]={use:!!d.use&&!!(d.c||[]).length,c:(d.c||[]).slice(0,1),t:Date.now()};const il=$('ilist');if(il)il.innerHTML=ilist();phone();S.chk&&S.chk();return}
  if(t==='bomb'){if(c.s==='bomb'&&S.bh===pid&&!S.bDone){S.bChoice=d.n;phone()}return}
  if(t==='grinch'){if(m.role==='grinch'&&!m.used&&!['lobby','howto','deal','roles','ending'].includes(c.s))grinch(m,d.n)}}
 let pubT=null,pubLast=0;
@@ -636,7 +643,7 @@ function pub(){if(!LIVE||PLAY||S.view!=null)return;const now=Date.now();if(pubT)
 function snap(){const c=cur(),L=S.last;const o={i:S.i,players:S.players.map(p=>({id:p.id,no:p.no,name:p.name,team:p.team,pts:p.pts,role:p.role||'',used:!!p.used,gain:p.gain||0})),
  gift:S.gift,free:S.free,wins:S.wins,ans:Object.fromEntries(Object.entries(S.ans||{}).map(([k,v])=>[k,v.i])),elig:S.elig,
  item:Object.fromEntries(Object.entries(S.item||{}).map(([k,v])=>[k,v.id])),use:Object.fromEntries(Object.entries(S.use||{}).map(([k,v])=>[k,{use:!!v.use,c:v.c||[]}])),
- revealed:!!S.revealed,note:S.note,moved:S.moved,hl:S.hl,bh:S.bh||'',bDone:!!S.bDone,bChoice:S.bChoice||0,qDone:!!S.qDone,tapOn:!!S.tapOn,taps:c.s==='tap'||c.s==='tapres'?S.taps:null,
+ revealed:!!S.revealed,rej:S.rej||{},note:S.note,moved:S.moved,hl:S.hl,bh:S.bh||'',bDone:!!S.bDone,bChoice:S.bChoice||0,qDone:!!S.qDone,tapOn:!!S.tapOn,taps:c.s==='tap'||c.s==='tapres'?S.taps:null,
  last:L?{win:L.win||'',x:L.x||'',ca:L.ca||0,cb:L.cb||0,nOk:L.nOk||0,nNo:L.nNo||0,nNa:L.nNa||0,mvp:L.mvp?L.mvp.id:'',W:(L.W||[]).map(p=>p.id),E:L.E||[]}:null,gCount:S.gCount||0};
  return JSON.parse(JSON.stringify(o))}
 /* 참가자 쪽 */
@@ -644,7 +651,7 @@ let PEND={},myTap={i:-1,n:0},lastKey='';
 function optimistic(t,d){PEND.i=S.i;if(t==='ans'){PEND.ans=d.i;S.ans[S.me]={i:d.i}}if(t==='use'||t==='pick'){PEND.use={use:!!d.use,c:d.c||[]};S.use[S.me]=PEND.use;if(d.k){PEND.k=d.k;S.item[S.me]=itemById(d.k)}}if(t==='bomb'){PEND.b=d.n;S.bChoice=d.n}if(t==='grinch'){const m=me();if(m)m.used=true}}
 function applySnap(v){if(!v)return;const stageChanged=v.i!==S.i;S.i=v.i||0;S.players=v.players||[];S.gift=v.gift||{};S.free=v.free||[];S.wins=v.wins||{A:0,B:0};
  S.ans=Object.fromEntries(Object.entries(v.ans||{}).map(([k,x])=>[k,{i:x}]));S.elig=v.elig||[];S.item=Object.fromEntries(Object.entries(v.item||{}).map(([k,x])=>[k,itemById(x)]));
- S.use=Object.fromEntries(Object.entries(v.use||{}).map(([k,x])=>[k,{use:x.use,c:x.c||[]}]));S.revealed=v.revealed;S.note=v.note||{};S.moved=v.moved||{};S.hl=v.hl||{};S.bh=v.bh;S.bDone=v.bDone;S.bChoice=v.bChoice||null;S.qDone=v.qDone;S.tapOn=v.tapOn;S.gCount=v.gCount||0;
+ S.use=Object.fromEntries(Object.entries(v.use||{}).map(([k,x])=>[k,{use:x.use,c:x.c||[]}]));S.revealed=v.revealed;S.rej=v.rej||{};S.note=v.note||{};S.moved=v.moved||{};S.hl=v.hl||{};S.bh=v.bh;S.bDone=v.bDone;S.bChoice=v.bChoice||null;S.qDone=v.qDone;S.tapOn=v.tapOn;S.gCount=v.gCount||0;
  const L=v.last;S.last=L?{...L,win:L.win||null,mvp:byId(L.mvp)||null,W:(L.W||[]).map(byId).filter(Boolean)}:null;
  if(stageChanged){S.sel=[];S.gMode=false;S.cpick=null;if(myTap.i!==S.i)myTap={i:S.i,n:0}}
  S.taps=v.taps||{};if(S.me)S.taps[S.me]=Math.max(S.taps[S.me]||0,myTap.i===S.i?myTap.n:0);
